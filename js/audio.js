@@ -99,6 +99,16 @@ const SON = {
     }
     /* liquides : gargouillis, bulles, glaçons, gel qui sort du tube */
     if (sorte === 'liquide') {
+      /* il gonfle : le caoutchouc couine de plus en plus aigu, et le liquide bouillonne dedans */
+      if (quoi === 'gonfle') { const f = 150 * Math.pow(2, v * 1.9) * al(.97, 1.03); note(f, 0, .20, .09 + .09 * v, { f2: f * 1.22, type: 'triangle', vib: 20 + v * 16, prof: .04, eau: .06 }); bruit(0, .15, .06 + .08 * v, 800 + 2600 * v, { f2: 1300 + 3400 * v, q: 4.5, att: .05, eau: .04 }); goutte(.05, al(.4, .6) + v * .9, .07 + .08 * v); if (v > .7) note(58, 0, .13, .22 * v, { f2: 48 }); return; }
+      if (quoi === 'degonfle') { bruit(0, .24 + .30 * v, .32, 3000, { f2: 300, q: .9, eau: .08 }); note(620, 0, .20 + .24 * v, .20, { f2: 105, vib: 19, prof: .20 }); for (let i = 0; i < 2 + v * 4; i++) goutte(.12 + i * .07, al(.5, 1.2), .12, al(-.5, .5)); return; }
+      /* splash : la peau claque, le grave cogne, une gerbe s'ouvre, puis les gouttes retombent */
+      if (quoi === 'boum') { bruit(0, .035, .95, 5200, { q: .6 }); note(210, 0, .42, .95, { f2: 38 }); note(96, .012, .55, .55, { f2: 30 }); bruit(.008, .50, .62, 3600, { f2: 420, q: .55, att: .012, eau: .22 }); bruit(.10, .62, .30, 1500, { f2: 260, q: .7, att: .12, eau: .25 }); for (let i = 0; i < 13; i++) goutte(.10 + Math.pow(Math.random(), 1.5) * .95, al(.38, 1.5), al(.08, .20), al(-.8, .8)); return; }
+      if (quoi === 'plaf') { bruit(0, .06 + .08 * v, .16 + .30 * v, 1500 - 800 * v, { f2: 300, q: .9, att: .004, pan: al(-.7, .7), eau: .06 }); note(190 - 90 * v, 0, .09, .14 + .20 * v, { f2: 62, pan: al(-.5, .5) }); if (v > .4) goutte(.05, al(.5, .9), .12, al(-.6, .6)); return; }
+      if (quoi === 'essuie') { const f = 640 + 520 * v; note(f, 0, .10, .07, { f2: f * 1.35, type: 'triangle', vib: 34, prof: .05 }); bruit(0, .12, .13, 2300, { f2: 3400, q: 3, att: .03 }); goutte(.04, al(.8, 1.4), .07); return; }
+      /* tout revient : une grande aspiration qui monte */
+      if (quoi === 'reviens') { bruit(0, .92, .42, 260, { f2: 3600, q: 1.5, att: .75, eau: .08 }); note(70, 0, .92, .24, { f2: 560, vib: 13, prof: .10 }); for (let i = 0; i < 12; i++) goutte(.08 + Math.pow(i / 12, .6) * .78, .4 + i * .10, .08 + i * .008, al(-.6, .6) * (1 - i / 12)); return; }
+      if (quoi === 'plop') { note(260, 0, .17, .62, { f2: 780, gl: .06 }); goutte(.01, .8, .38); verre(91, .06, .09); verre(96, .13, .08); note(150, .10, .28, .22, { f2: 270, vib: 14, prof: .16 }); return; }
       if (quoi === 'glou') { const n = 1 + v * 2.5 | 0; for (let i = 0; i < n; i++) goutte(i * al(.05, .09), al(.42, .72) * (1 + i * .12), .13 + .12 * v, al(-.3, .3)); bruit(0, .22 + .1 * v, .09 + .10 * v, al(420, 700), { f2: al(900, 1500), q: 1.1, att: .07, eau: .08 }); return; }
       if (quoi === 'bulle') { goutte(0, al(1.3, 2.3), .05 + v * 1.2, al(-.4, .4)); return; }
       if (quoi === 'ploc') { goutte(0, al(.6, .95), .08 + .12 * v, al(-.3, .3)); return; }
