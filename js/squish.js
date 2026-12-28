@@ -211,6 +211,8 @@ function corps(d) {
 
 /* ---------- la scène : un squishy, seul ou dans sa capsule ----------
    o.capsule : couleur [r,v,b] ; o.onSon(nom, valeur) ; o.onOuvert() ; o.onPaillettes(x, y, n) */
+/* X ne répond plus : on repart d'un moteur neuf */
+function jette() { if (!X) return; const x = X.gl && X.gl.getExtension('WEBGL_lose_context'); X.cv.remove(); X = null; if (x) x.loseContext(); }
 function scene(canvas, id, o = {}) {
   const C = contexte(), d = root.SQUISHIES.find(s => s.id === id); if (!C || !d) return null; const { gl, cv } = C, g = canvas.getContext('2d', { desynchronized: false }), K = peinture(d); K.u; const B = corps(d), Q = B.Q, buf = [B.p, B.nn, Q.r, Q.no, Q.at2, B.bu.S].map((a, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, i < 2 || i === 5 ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); return b; }), ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, Q.ix, gl.STATIC_DRAW);
   cv.className = 'gl'; cv.setAttribute('aria-hidden', 'true'); if (!o.fixe) canvas.after(cv); QUAL.debut(); C.actif++; let ver = 0, tic = 0, dens = 1, gonfl = 0, W = 0, H = 0, raf = 0, vit = true, t0 = performance.now(), last = t0, ech = 1, px = 1, flash = 0, taille = 1, tv = 0, tb = 1, grain = 0, pivot = null; const doigts = new Map();
@@ -260,8 +262,14 @@ function scene(canvas, id, o = {}) {
     /* il respire */
     if (!B.prises.length && !B.mou.calme) { const s = Math.sin(time * 2.1) * .35 * dt * 4; B.Gv[4] += s; B.Gv[0] -= s * .5; B.Gv[8] -= s * .5; } B.pas(dt);
   }
+  /* la 3D affiche-t-elle vraiment quelque chose ? On regarde trois lignes au milieu, une fois la capsule posée, puis une fois ouverte. */
+  let vues = 0, nues = 0, sur = false; const lit = new Uint8Array(12 * 4096);
+  function panne() {
+    if (gl.isContextLost()) return 'perdue'; vues++; if (cap && cap.al < .01) nues++; if (vues !== 3 && !(nues === 3)) return ''; if (nues === 3) nues++;
+    const n = Math.min(4096, cv.width); gl.readPixels(0, Math.max(0, (cv.height >> 1) - 1), n, 3, gl.RGBA, gl.UNSIGNED_BYTE, lit); let c = 0, m = 0; for (let i = 0; i < n * 12; i += 4) if (lit[i + 3] > 20) { c++; m = Math.max(m, lit[i], lit[i + 1], lit[i + 2]); } sur = true; return c < n * 3 * .03 ? 'vide' : m < 24 ? 'noire' : '';
+  }
   let reveil = performance.now() + 2000;
-  function draw(now) { if (!vit) return; raf = requestAnimationFrame(draw); if (!canvas.isConnected) return stop(); const vif = doigts.size || pivot || (cap && cap.al > 0) || B.bu.L || now - reveil < 2500; if (vif) reveil = doigts.size || pivot ? now : reveil; if (vif) QUAL.note(now - tic); tic = now; if (QUAL.passe(now, vif)) return; if (ver !== QUAL.v) { ver = QUAL.v; dens = QUAL.pour(W, H, 1.4); } const dt = Math.min(.034, Math.max(.001, (now - last) / 1000)); last = now; const time = (now - t0) / 1000; avance(dt, time); rend(time); }
+  function draw(now) { if (!vit) return; raf = requestAnimationFrame(draw); if (!canvas.isConnected) return stop(); const vif = doigts.size || pivot || (cap && cap.al > 0) || B.bu.L || now - reveil < 2500; if (vif) reveil = doigts.size || pivot ? now : reveil; if (vif) QUAL.note(now - tic); tic = now; if (QUAL.passe(now, vif)) return; if (ver !== QUAL.v) { ver = QUAL.v; dens = QUAL.pour(W, H, 1.4); } const dt = Math.min(.034, Math.max(.001, (now - last) / 1000)); last = now; const time = (now - t0) / 1000; avance(dt, time); rend(time); if (o.onPanne) { const q = panne(); if (q) return o.onPanne(q, now - t0); if (sur) o.onPanne('', now - t0); } }
   function rend(time) {
     const PW = Math.max(1, Math.round(W * dens)), PH = Math.max(1, Math.round(H * dens)); if (cv.width !== PW || cv.height !== PH) { cv.width = PW; cv.height = PH; } const P = PM(), e = ech * taille, M = modele(e, B.R, B.o); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (let i = 0; i < 6; i++) gl.enableVertexAttribArray(i);
     if (cap && cap.al > .01) demi(P, 0);
@@ -280,9 +288,24 @@ function scene(canvas, id, o = {}) {
   }
   canvas.style.touchAction = 'none'; canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); const ro = new ResizeObserver(lay); ro.observe(canvas); lay(); if (!o.fixe) raf = requestAnimationFrame(draw);
   function stop() { if (!vit) return; vit = false; cancelAnimationFrame(raf); ro.disconnect(); C.actif--; if (cv.previousSibling === canvas) { cv.remove(); cv.width = cv.height = 1; } canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); for (const b of buf) gl.deleteBuffer(b); gl.deleteBuffer(ib); }
-  return { stop, B, d, lay, cap, avance, rend, get ech() { return ech; }, touche };
+  return { stop, B, d, C, lay, cap, avance, rend, get ech() { return ech; }, touche };
 }
 /* prépare forme et peinture à l'avance, pour qu'il n'y ait pas d'attente à l'ouverture */
-const prepare = async id => { try { const d = root.SQUISHIES.find(s => s.id === id); if (contexte()) { peinture(d); await doucement(d); } } catch (e) { console.error(e); } };
-root.SQUISH = { scene: (...a) => { try { return scene(...a); } catch (e) { console.error(e); return null; } }, prepare, maille };
+const prepare = async id => { try { if (root.SECOURS.evite(id)) return; const d = root.SQUISHIES.find(s => s.id === id); if (contexte()) { peinture(d); await doucement(d); } } catch (e) { console.error(e); } };
+/* la scène telle que le jeu la voit. Si la 3D échoue, s'arrête ou reste vide : un deuxième essai avec un moteur neuf, puis le même squishy en 2D. */
+function tient(canvas, id, o = {}) {
+  if (o.fixe) { try { return scene(canvas, id, o); } catch (e) { console.error(e); return null; } }
+  const S = root.SECOURS; let cur = null, essais = 0, fini = false, bon = false;
+  const pose = (opt, plat) => {
+    if (plat || S.evite(id)) { S.essai(); return S.squishy(canvas, id, opt); }
+    let s = null, e = null; S.essai(id); try { s = scene(canvas, id, { ...opt, onPanne }); } catch (x) { e = x; console.error(x); } if (s) return s;
+    jette(); if (!e) { S.essai(); S.note('squishy', '3D refusée'); return S.squishy(canvas, id, opt); } if (++essais < 2) return pose(opt); S.rate(id, e); return pose(opt, true);
+  };
+  function onPanne(q, ms) {
+    if (!q) { if (!bon) { bon = true; S.essai(); } if (ms > 12000) essais = 0; return; } if (fini) return; const k = cur.cap, ouvert = k && k.ouvert, opt = ouvert ? { ...o, capsule: null } : o; cur.stop(); jette(); bon = false; const vite = ms < 12000; essais++;
+    if (vite && (essais > 1 || q !== 'perdue')) { S.rate(id, 'image ' + q); cur = pose(opt, true); } else { S.note('squishy ' + id, 'image ' + q + ', on relance'); cur = pose(opt); } if (k && !ouvert && cur.cap) cur.cap.but = cur.cap.a = k.but; if (cur.plat && o.onPlat) o.onPlat();
+  }
+  cur = pose(o); return { d: cur.d, stop() { fini = true; S.essai(); cur.stop(); }, get plat() { return !!cur.plat; }, get B() { return cur.B; }, get cap() { return cur.cap; }, lay: () => cur.lay(), avance: (...a) => cur.avance(...a), rend: (...a) => cur.rend(...a), get ech() { return cur.ech; }, touche: (...a) => cur.touche(...a) };
+}
+root.SQUISH = { scene: tient, prepare, maille };
 })(window);

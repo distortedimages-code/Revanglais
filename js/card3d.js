@@ -230,7 +230,7 @@ function scene(canvas, list, o = {}) {
   const F = 1 / Math.tan(.33), CAM = 5.2; let tic = t0;
   let tours = 0;
   function draw(now) {
-    if (!alive) return; raf = requestAnimationFrame(draw); if (!canvas.isConnected) return stop(); if (endormi || X.pile[X.pile.length - 1] !== moi) { last = tic = now; return; }
+    if (!alive) return; if (gl.isContextLost()) { stop(); if (root.CARD3D.onPerte) root.CARD3D.onPerte(); return; } raf = requestAnimationFrame(draw); if (!canvas.isConnected) return stop(); if (endormi || X.pile[X.pile.length - 1] !== moi) { last = tic = now; return; }
     /* rien ne bouge vraiment : une image sur deux suffit, le téléphone chauffe moins */
     const vif = !!grab || !!(pk && pk.a > .01) || !!o.vif || cards.some(c => Math.abs(c.vx) + Math.abs(c.vy) > .4 || Math.abs(c.vfx) > .5 || c.glow > .05 || Math.abs(c.dx) > .5 || c.film || c.e0 !== c.x + c.y * 3 + c.s * 500 + c.a * 700 + (c.dim || 0) * 900 + c.home); if (vif) QUAL.note(now - tic); tic = now; if (QUAL.passe(now, vif)) return; if (ver !== QUAL.v) { ver = QUAL.v; dens = QUAL.pour(W, H); PW = Math.round(W * dens); PH = Math.round(H * dens); } const dt = Math.min(.04, Math.max(.001, (now - last) / 1000)); last = now; const time = (now - t0) / 1000;
     if (cv.width !== PW || cv.height !== PH) { cv.width = PW; cv.height = PH; }
@@ -277,5 +277,7 @@ function scene(canvas, list, o = {}) {
 }
 
 const safe = f => { try { return f(); } catch (e) { console.error(e); return null; } };
-root.CARD3D = { scene, packShot: (...a) => safe(() => packShot(...a)), ok: () => !!safe(context) };
+/* sans 3D, les cartes restent jouables en 2D ; les sachets, les stickers à décoller et les cartes à gratter ont déjà leur version sans 3D */
+const sure = (canvas, L, o = {}) => { const s = safe(() => scene(canvas, L, o)); if (s) return s; root.SECOURS.note('cartes', '3D refusée'); return o.pack || o.onFrotte || L.some(c => c.film) ? null : root.SECOURS.cartes(canvas, L, o); };
+root.CARD3D = { scene: sure, packShot: (...a) => safe(() => packShot(...a)), ok: () => !!safe(context) };
 })(window);

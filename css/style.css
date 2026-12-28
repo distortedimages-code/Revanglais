@@ -233,3 +233,4 @@ dialog.vieux{position:fixed;inset:0;margin:auto;height:max-content;z-index:20;bo
 .leger #nuit b{animation:none!important}.leger #nuit i:nth-of-type(2n),.leger .lucioles i:nth-of-type(2n){display:none}.leger .rayons{animation:none}.leger #grille .bouge{animation-duration:4s}
 @media(max-width:480px){#squishies h1{font-size:30px}}#q-nb{white-space:nowrap}
 @media(min-width:900px) and (max-width:1180px) and (min-aspect-ratio:5/4){#sachets span{font-size:16.5px;padding:5px 14px}}
+#r-diag{display:block;margin:16px auto 0;font-weight:800;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;color:#8a5a78;padding:6px 10px}dialog textarea.diag{width:100%;margin-top:8px;border:2px solid #ffb3dc;border-radius:14px;padding:10px;font:500 12px/1.45 monospace;color:inherit;background:#fff7fb;resize:vertical;-webkit-user-select:text;user-select:text}
