@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bonbon Class</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Un jeu de cartes kawaii pour réviser l’anglais de la classe : sachets à déchirer, cartes animées, squishies à malaxer.">
+<meta name="theme-color" content="#ffc3da">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bonbon Class">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-512.png">
+<meta property="og:title" content="Bonbon Class"><meta property="og:description" content="Un jeu de cartes kawaii pour réviser l’anglais de la classe : sachets à déchirer, cartes animées, squishies à malaxer."><meta property="og:image" content="https://distortedimages-code.github.io/Revanglais/partage.jpg"><meta property="og:url" content="https://distortedimages-code.github.io/Revanglais/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/style.css?v=aa98a4e6">
+</head>
+<body>
+<main id="app">
+  <div id="nuit" aria-hidden="true"></div>
+  <section id="accueil" class="ecran">
+    <header><h1>Bonbon Class</h1><button id="b-plein" class="rond" aria-label="Plein écran" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="b-reglages" class="rond" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button></header>
+    <div id="jauge" class="jauge"></div>
+    <button id="b-surprise" hidden></button>
+    <div id="butin" class="butin"></div>
+    <h2>Choisis ton sachet</h2>
+    <div id="sachets"></div>
+    <div id="piles"></div>
+    <div class="rang bas-accueil"><button id="b-album" class="bouton blanc">Mon album</button><button id="b-stickers" class="bouton blanc">Stickers</button><button id="b-squish" class="bouton blanc">Squishies</button></div>
+  </section>
+  <section id="ouverture" class="ecran" hidden>
+    <button class="rond retour" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="toile"><canvas id="c-ouv"></canvas></div><p id="t-ouv"></p><button id="b-jouer" class="bouton rose" hidden>C’est parti !</button>
+  </section>
+  <section id="jeu" class="ecran" hidden>
+    <header><button class="rond" id="b-quitter" aria-label="Quitter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="pas"></div><output id="pts"></output></header>
+    <div id="scene"><canvas id="c-jeu"></canvas>
+      <div class="ecoute"><button id="b-voix" class="rond rose" aria-label="Écouter la prononciation"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a8 8 0 010 11"/></svg></button><button id="b-lent" class="rond" aria-label="Écouter lentement"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="11.5" r="5.5"/><path d="M13.5 11.5a2 2 0 112-2M3 18.5h15.5M8 14.5c-2 0-3.5-1.5-3.5-4.5V7M4.5 10c-1 0-2-.8-2-2.200V7"/></svg></button></div>
+      <div id="combo" aria-live="polite"></div><div id="etat" hidden></div><div id="indice" hidden><img alt="Le dessin de la carte"></div><div class="tas r"><b id="n-r">0</b><span>À revoir</span></div><div class="tas f"><b id="n-f">0</b><span>Facile</span></div></div>
+    <div id="bas"><p id="consigne"><span></span></p><div id="choix"></div><div id="main" aria-label="Cartes bonus"></div></div>
+  </section>
+  <section id="fin" class="ecran" hidden></section>
+  <section id="album" class="ecran" hidden><header><button class="rond" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mon album</h1></header><div id="grille"></div></section>
+  <section id="collection" class="ecran" hidden><header><button class="rond" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mes stickers</h1><span id="c-nb"></span></header><p id="c-info"></p><div id="planche"></div></section>
+  <section id="squishies" class="ecran" hidden><header><button class="rond" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mes squishies</h1><span id="q-nb"></span></header><div id="rayons"></div></section>
+  <section id="distrib" class="ecran" hidden><header><button class="rond" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="d-nb"></span></header><div id="d-zone"><div id="machine"></div><button id="b-capsule" aria-label="Prendre la capsule" hidden></button></div><p id="t-dis" class="dit"></p><button id="b-jeton" class="bouton rose">Mettre un jeton</button></section>
+  <section id="bulles" class="ecran" hidden><header><button class="rond" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header><div class="toile"><canvas id="c-bulles"></canvas></div><p id="t-bul" class="dit"></p><button id="b-bul" class="bouton rose">Continuer</button></section>
+  <div id="malaxe" hidden><div class="toile"><canvas id="c-malaxe"></canvas></div><p id="m-nom" class="dit"></p><div class="rang" id="m-rang"><button id="m-voix" class="bouton rose">Écouter</button><button id="m-ferme" class="bouton blanc">Le ranger</button></div></div>
+  <div id="carnet" hidden></div>
+  <div id="defi" hidden></div>
+  <div id="loupe" hidden><div class="toile"><canvas id="c-loupe"></canvas></div><p id="t-loupe"></p><div class="rang"><button id="l-voix" class="bouton rose">Écouter</button><button id="l-lent" class="bouton blanc">Lentement</button></div><button id="l-ferme" class="rond retour" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <dialog id="reglages"></dialog>
+  <div id="stickers" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</main>
+<script src="js/data.js?v=aa98a4e6"></script>
+<script src="js/audio.js?v=aa98a4e6"></script>
+<script src="js/qualite.js?v=aa98a4e6"></script>
+<script src="js/card3d.js?v=aa98a4e6"></script>
+<script src="js/art.js?v=aa98a4e6"></script>
+<script src="js/squishies.js?v=aa98a4e6"></script>
+<script src="js/squish.js?v=aa98a4e6"></script>
+<script src="js/distrib.js?v=aa98a4e6"></script>
+<script src="js/jeu.js?v=aa98a4e6"></script>
+</body>
+</html>
