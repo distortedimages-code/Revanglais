@@ -82,14 +82,16 @@ dialog input[type=text]{width:58%;min-width:0;height:44px;border:3px solid #ffb3
 #choix .fin{display:inline-flex;align-items:center;gap:7px}
 .muet .ecoute{visibility:hidden}
 #indice{position:absolute;left:8px;top:58px;width:118px;border-radius:26px;border:5px solid #fff;overflow:hidden;box-shadow:0 6px 14px #a03a6a77;rotate:-6deg;z-index:1;animation:pop .45s;pointer-events:none}#indice img{display:block;width:100%}
-#main{display:flex;gap:9px;justify-content:center;height:66px;margin-top:12px;align-items:center}
-#main button{position:relative;width:46px;height:62px;border-radius:9px;border:3px solid #fff;background:var(--a) center/cover;box-shadow:0 4px 0 var(--a);transition:transform .15s}#main button b{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;border-radius:12px;background:var(--encre);color:#fff;font-size:13px;line-height:22px;text-align:center}#main button.on{transform:translateY(-10px) rotate(-5deg);outline:4px solid #fff36b}#main button[disabled]{opacity:.5}#main button.on{opacity:1}
+#main{--l:58px;--h:78px;display:flex;gap:11px;height:calc(var(--h) + 38px);margin:-6px -14px 0;padding:24px 20px 12px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none}#main::-webkit-scrollbar{display:none}#main button:first-child{margin-left:auto}#main button:last-child{margin-right:auto}
+#main.avant{-webkit-mask-image:linear-gradient(90deg,#0000,#000 44px);mask-image:linear-gradient(90deg,#0000,#000 44px)}#main.apres{-webkit-mask-image:linear-gradient(270deg,#0000,#000 44px);mask-image:linear-gradient(270deg,#0000,#000 44px)}#main.avant.apres{-webkit-mask-image:linear-gradient(90deg,#0000,#000 44px,#000 calc(100% - 44px),#0000);mask-image:linear-gradient(90deg,#0000,#000 44px,#000 calc(100% - 44px),#0000)}
+#main i{position:absolute;left:-1px;right:-1px;bottom:-1px;padding:2px 0 3px;border-radius:0 0 7px 7px;background:var(--a);color:#fff;font:800 calc(var(--l)*.175)/1.2 "M PLUS Rounded 1c",sans-serif;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #0005}
+#main button{position:relative;flex:none;width:var(--l);height:var(--h);border-radius:11px;border:3px solid #fff;background:var(--a) center/cover;box-shadow:0 4px 0 var(--a);transition:transform .15s}#main button b{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;border-radius:12px;background:var(--encre);color:#fff;font-size:13px;line-height:22px;text-align:center}#main button.on{transform:translateY(-10px) rotate(-5deg);outline:4px solid #fff36b}#main button[aria-disabled]{opacity:.55}#main button.on{opacity:1}
 #main p{margin:0;font-size:14px;color:var(--prune);font-weight:800;text-align:center}
 
 #fin{display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;overflow-y:auto}#fin img{width:min(100%,430px);aspect-ratio:1024/483;object-fit:cover;object-position:50% 0;border-radius:32px;border:7px solid #fff}#fin h1{font-size:38px}#fin .total{font:400 46px/1 "Mochiy Pop One",sans-serif}#fin p{margin:0;font-weight:800}#fin .jauge{width:min(100%,430px);margin:0}#fin .rang{margin-top:4px}
 .rang{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #album{overflow-y:auto}#album header{justify-content:flex-start}#grille h2{display:flex;justify-content:space-between;align-items:baseline;text-align:left;margin:20px 2px 10px}#grille h2 span{font:800 14px "M PLUS Rounded 1c"}#grille div{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
-#grille button{border-radius:16px;background:var(--p);border:4px solid #fff;overflow:hidden;font-weight:800;font-size:12.5px;line-height:1.15;display:grid;grid-template-rows:auto 40px;align-items:center;box-shadow:0 3px 0 #f08cb6;position:relative}#grille img{width:100%;aspect-ratio:1;display:block}#grille button span{padding:0 5px}
+#grille button{border-radius:16px;background:var(--p);border:4px solid #fff;overflow:hidden;font-weight:800;font-size:12.5px;line-height:1.15;display:grid;grid-template-rows:auto 40px;align-items:center;box-shadow:0 3px 0 #f08cb6;position:relative}#grille img{width:100%;aspect-ratio:1;display:block}#grille button span{padding:0 5px}#grille [data-rare] b{position:absolute;right:5px;top:5px;padding:1px 8px 2px;border-radius:12px;background:var(--encre);color:#fff;font-size:13px;line-height:1.5}
 #grille .bouge{display:block;width:100%;aspect-ratio:1;background-size:300% 100%;animation:bouge 2.4s steps(1) infinite;position:relative}#grille button:nth-child(3n) .bouge{animation-delay:-.7s}#grille button:nth-child(3n+1) .bouge{animation-delay:-1.5s}@keyframes bouge{0%,100%{background-position:0 0}25%,75%{background-position:50% 0}50%{background-position:100% 0}}
 #grille button[disabled]{cursor:default;grid-template-rows:1fr;aspect-ratio:63/88;font:400 34px "Mochiy Pop One";color:#fff}
 #grille .nacre{border-color:#d7c2ff;background:linear-gradient(120deg,#ffc6ea,#fff6b0,#b8ffe4,#bfe0ff,#e6c8ff)}#grille .or{border-color:#ffd23b;background:linear-gradient(120deg,#ffe36b,#fff7c9 45%,#ffc21a)}
@@ -142,7 +144,7 @@ body.nuit{background:#160a52}
 .annonce.part{animation:annonceoff .32s ease-in forwards}@keyframes annonce{0%{transform:translateY(60%) scale(.2) rotate(-14deg);opacity:0}100%{transform:translateY(-50%)}}@keyframes annonceoff{to{transform:translateY(-120%) scale(.3) rotate(12deg);opacity:0}}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 @media(max-height:620px){#defi h1{font-size:46px;-webkit-text-stroke-width:9px}#defi{gap:6px}#defi p{font-size:15px}#defi h2{font-size:22px}#carnet ol{font-size:14px;padding-block:9px}}
-@media(max-height:620px) and (max-width:899px){#choix button{min-height:46px}#choix{height:158px}#bas.grand #choix{height:206px}#choix.mots{gap:9px}#choix.mots button{min-height:38px;font-size:16px;padding:2px 11px}#choix .ligne{min-height:52px;padding:7px}#main{height:52px;margin-top:8px}#main button{width:38px;height:50px}}
+@media(max-height:599px){#choix button{min-height:46px}#choix{height:158px}#bas.grand #choix{height:206px}#choix.mots{gap:9px}#choix.mots button{min-height:38px;font-size:16px;padding:2px 11px}#choix .ligne{min-height:52px;padding:7px}#main{--l:46px;--h:58px;gap:9px;height:calc(var(--h) + 30px);padding:18px 18px 8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #fin p,#defi p{text-wrap:balance}
 
@@ -160,7 +162,7 @@ body.nuit{background:#160a52}
 #malaxe{position:absolute;inset:0;z-index:6;background:url(../img/table.webp) center/cover;display:grid;grid-template-rows:minmax(0,1fr) auto auto;padding:0 0 20px;gap:8px}#malaxe .rang{min-height:58px}#malaxe .toile{overflow:visible}
 #squishies{overflow-y:auto}#squishies header{justify-content:flex-start}#rayons h2{display:flex;justify-content:space-between;align-items:baseline;text-align:left;margin:18px 2px 10px}#rayons h2 span{font:800 14px "M PLUS Rounded 1c"}#rayons div{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}#rayons button{position:relative;aspect-ratio:1;border-radius:26px;background:#ffffffb8;box-shadow:inset 0 0 0 4px #fff,0 4px 0 var(--c);display:grid;place-items:center;padding:9px}#rayons img{width:100%;display:block}#rayons button[disabled]{background:#ffffff66;box-shadow:inset 0 0 0 3px #ffffffa6;cursor:default}#rayons i{grid-area:1/1;width:100%;height:100%;background:var(--c);opacity:.32;-webkit-mask-size:100% 100%;mask-size:100% 100%}#rayons button[disabled] b{grid-area:1/1;font-size:30px;color:#fff}#rayons button:not([disabled]) b{position:absolute;right:4px;top:4px;background:var(--encre);color:#fff;border-radius:14px;padding:3px 8px;font-size:13px}#rayons .neuf{background:#fff36b}
 .film{height:min(46vh,340px);width:100%;max-width:560px}#f-noms{line-height:1.45}#fin #f-noms .gros{font-size:21px}#loupe.rare .rang{display:none}#loupe.rare #t-loupe b{font-size:22px}
-#jeu #main button[data-b=x5],#main button[data-b=tresor],#main button[data-b=magie]:not(.on),#main button[data-b=cadeau]{border-color:#ffd23b;outline:2px solid #ff9d00}
+#main button.rare{border-color:#ffd23b}#main button.rare:not(.on){box-shadow:0 0 0 2px #ff9d00,0 5px 0 #d97b00}
 .bas-accueil{gap:8px}.bas-accueil .bouton{padding:8px 13px;font-size:15px}
 
 #fin{align-content:safe center}@media(max-width:350px){.butin button{grid-template-columns:38px 1fr;padding:7px 8px;font-size:12px}.vue{width:38px}.dit b{font-size:20px}}
@@ -178,7 +180,7 @@ body.nuit{background:#160a52}
 /* bureau en largeur */
 @media(min-aspect-ratio:1/1){#app,#loupe,#carnet,#malaxe{background-image:url(../img/table_l.webp)}#nuit,#defi{background-image:url(../img/nuit_l.webp)}}
 /* tablettes et ordinateurs : tout est plus grand */
-@media(min-width:700px){
+@media(min-width:700px) and (min-height:600px){
 .ecran{max-width:900px;padding:18px 28px 22px}h1{font-size:46px;-webkit-text-stroke-width:9px}h2{font-size:29px;margin:22px 0 12px}
 .rond{width:62px;height:62px}.rond svg{width:34px;height:34px}.rond.rose{width:78px;height:78px}.rond.rose svg{width:42px;height:42px}.rond.retour{left:24px;top:18px}
 .bouton,.bas-accueil .bouton,#loupe .bouton{min-height:66px;padding:10px 32px;border-radius:36px;font-size:23px}.rang{gap:16px}
@@ -198,10 +200,10 @@ body.nuit{background:#160a52}
 #choix .ligne,#choix .banque{gap:13px}#choix .ligne{min-height:94px;border-radius:34px;padding:15px;gap:11px}#choix .ligne b{font-size:33px}
 #choix.mots button{min-height:64px;font-size:27px;border-radius:22px;padding:6px 22px}#choix .ligne button{min-width:74px;padding:4px 16px}#choix .ligne .plein{padding:6px 20px}
 #choix.lettres button{font-size:30px;min-width:64px;padding:6px 12px}#choix.lettres .ligne button,#choix.lettres .ligne .plein{min-width:48px;padding:4px 9px}#choix.lettres .ligne{gap:7px}#choix .ligne .texte{font-size:27px}#choix .mot{gap:7px}#choix.lettres .mot.long button,#choix.lettres .mot.long .plein{min-width:44px;padding:4px 7px;font-size:28px}
-#main{height:104px;gap:16px;margin-top:16px}#main button{width:70px;height:96px;border-radius:12px;border-width:4px}#main button b{min-width:30px;height:30px;line-height:30px;border-radius:16px;font-size:17px;right:-12px;top:-12px}#main p{font-size:18px}
+#main{--l:88px;--h:118px;gap:17px;padding:28px 26px 16px;height:calc(var(--h) + 46px);margin-top:-4px}#main button{border-radius:15px;border-width:4px}#main i{border-radius:0 0 10px 10px;padding:3px 0 5px}#main button b{min-width:30px;height:30px;line-height:30px;border-radius:16px;font-size:17px;right:-12px;top:-12px}#main p{font-size:18px}
 .dit{min-height:104px}.dit b{font-size:33px}.dit small{font-size:20px;max-width:560px;margin-top:8px}#malaxe{gap:14px;padding-bottom:max(30px,env(safe-area-inset-bottom))}#malaxe .rang{min-height:74px}
 #distrib,#bulles{grid-template-rows:auto minmax(0,1fr) auto 84px;gap:8px}#d-nb{font-size:23px;padding:11px 22px;border-radius:28px}#q-nb,#c-nb{font-size:20px;padding:9px 20px;border-radius:26px}
-#grille div{grid-template-columns:repeat(5,1fr);gap:16px}#grille button{font-size:16px;grid-template-rows:auto 54px;border-radius:22px;border-width:5px}#grille button[disabled]{font-size:48px}#grille h2 span,#rayons h2 span{font-size:19px}
+#grille div{grid-template-columns:repeat(5,1fr);gap:16px}#grille button{font-size:16px;grid-template-rows:auto 54px;border-radius:22px;border-width:5px}#grille button[disabled]{font-size:48px}#grille [data-rare] b{font-size:17px;padding:1px 11px 2px;border-radius:15px}#grille h2 span,#rayons h2 span{font-size:19px}
 #planche{grid-template-columns:repeat(4,1fr);gap:20px}#planche button{border-radius:36px;padding:12px}#c-info{font-size:20px}#planche .mystere b{font-size:46px}
 #rayons div{grid-template-columns:repeat(6,1fr);gap:16px}#rayons button{border-radius:34px;padding:12px}
 #loupe p{font-size:21px;margin-bottom:20px}#loupe p b{font-size:31px}#loupe.rare #t-loupe b{font-size:31px}#fin{gap:20px}#fin h1{font-size:54px}#fin .total{font-size:66px}#fin p{font-size:20px}#fin img,#fin .jauge,#fin .butin{width:min(100%,600px)}#fin .butin b{font-size:20px}#fin .butin .vue{height:66px}#fin .gros{font-size:38px}.gains.deux{width:min(100%,680px)}#fin .deux .mystere{width:min(40vw,30vh,300px)}#fin .deux .gros{font-size:30px}#fin .deux p{font-size:19px}#fin #f-noms .gros{font-size:29px}.film{height:min(46vh,520px);max-width:820px}
@@ -212,7 +214,7 @@ body.nuit{background:#160a52}
 dialog{width:min(90vw,540px);padding:32px;border-radius:42px;font-size:21px}dialog label{min-height:66px}#passe{font-size:19px}
 }
 /* tablette couchée : la carte à gauche, les réponses à droite, et tout l'accueil sur un seul écran */
-@media(min-width:900px) and (min-aspect-ratio:5/4){
+@media(min-width:900px) and (min-height:600px) and (min-aspect-ratio:5/4){
 .ecran{max-width:1240px}#jeu{grid-template:auto minmax(0,1fr)/minmax(0,1.12fr) minmax(380px,1fr)}#jeu header{grid-column:1/3}#bas{align-self:center;padding:0 34px 0 0}#consigne{height:auto;min-height:46px}
 #accueil:not([hidden]){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-content:safe center;column-gap:24px}#accueil>*{grid-column:1/3}#accueil header{grid-row:1}#accueil .jauge{grid-row:1;align-self:center;justify-self:center;width:36%;margin:0 0 0 14%}
 #sachets{grid-template-columns:repeat(4,1fr)}#sachets canvas{max-width:min(270px,34vh)}#accueil h2{margin:18px 0 8px;align-self:end}#copine{grid-row:3;justify-self:end;width:auto;margin:2px 0 -8px;z-index:2}#b-surprise:not([hidden])~#copine{margin-top:-58px}#copine img{width:128px;height:128px}#copine span{margin-bottom:26px}#accueil h2{justify-self:start}#grille [data-rare] span{font-size:.86em}
@@ -222,9 +224,9 @@ dialog{width:min(90vw,540px);padding:32px;border-radius:42px;font-size:21px}dial
 #choix .mot{gap:5px}#choix.lettres .mot.long button,#choix.lettres .mot.long .plein{min-width:32px;padding:4px 4px;font-size:24px}#choix.lettres .mot.long{flex-wrap:nowrap}
 #grille div{grid-template-columns:repeat(8,1fr)}#planche{grid-template-columns:repeat(6,1fr)}
 }
-@media(min-width:900px) and (min-aspect-ratio:5/4) and (max-height:800px){
+@media(min-width:900px) and (min-height:600px) and (min-aspect-ratio:5/4) and (max-height:800px){
 .ecran{padding-block:10px 12px}h1{font-size:38px}#copine img{width:92px;height:92px}#copine span{font-size:15px;padding:7px 18px 9px;margin-bottom:12px}#copine span b{font-size:21px}#copine{margin:-4px 0 -8px}#b-surprise:not([hidden])~#copine{margin-top:-40px}#accueil h2{font-size:24px;margin:8px 0 2px}#sachets canvas{max-width:27vh}#accueil .butin,#accueil #piles{margin-top:10px}.vue,#piles .pile{height:56px}.vue.gratter{height:54px;width:42px}#piles .pile img,#piles .pile i{width:38px;height:52px}.butin b,#piles b{font-size:18px}.butin button,#piles button{font-size:14px;padding:6px 8px 8px}#accueil .bas-accueil{margin-top:12px}.bas-accueil .bouton{min-height:52px;font-size:19px}
-.dit{min-height:84px}.dit b{font-size:27px}.dit small{font-size:17px}#t-ouv{height:84px}#t-ouv b{font-size:28px}#t-ouv small{font-size:17px}#choix button{min-height:68px;font-size:22px}#choix{height:240px}#bas.grand #choix{height:310px}#choix.mots button{min-height:56px;font-size:23px}#main{height:86px}#main button{width:58px;height:80px}
+.dit{min-height:84px}.dit b{font-size:27px}.dit small{font-size:17px}#t-ouv{height:84px}#t-ouv b{font-size:28px}#t-ouv small{font-size:17px}#choix button{min-height:68px;font-size:22px}#choix{height:240px}#bas.grand #choix{height:310px}#choix.mots button{min-height:56px;font-size:23px}#main{--l:76px;--h:102px}
 }
 
 /* secours pour les Safari sans fenêtre modale */
@@ -234,3 +236,5 @@ dialog.vieux{position:fixed;inset:0;margin:auto;height:max-content;z-index:20;bo
 @media(max-width:480px){#squishies h1{font-size:30px}}#q-nb{white-space:nowrap}
 @media(min-width:900px) and (max-width:1180px) and (min-aspect-ratio:5/4){#sachets span{font-size:16.5px;padding:5px 14px}}
 #r-diag{display:block;margin:16px auto 0;font-weight:800;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;color:#8a5a78;padding:6px 10px}dialog textarea.diag{width:100%;margin-top:8px;border:2px solid #ffb3dc;border-radius:14px;padding:10px;font:500 12px/1.45 monospace;color:inherit;background:#fff7fb;resize:vertical;-webkit-user-select:text;user-select:text}
+/* téléphone couché : la carte à gauche, les réponses à droite */
+@media(max-height:599px) and (min-aspect-ratio:5/4){.ecran{max-width:900px}#jeu{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(330px,1.2fr)}#jeu header{grid-column:1/3}#bas{align-self:center;padding:0 10px}#consigne{margin-bottom:4px}}
