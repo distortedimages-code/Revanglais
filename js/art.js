@@ -3,8 +3,10 @@
 'use strict';
 /* format d'une vraie carte à jouer : 63 × 88 mm */
 const W = 640, H = 894, ENCRE = '#4a1747', imgs = {};
+/* jetable : une fois envoyée à la puce graphique, l'image ne sert plus, sa mémoire est rendue */
+const jetable = c => { c.jetable = true; return c; };
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-function image(src) { if (!imgs[src]) imgs[src] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); return imgs[src]; }
+function image(src) { if (!imgs[src]) imgs[src] = new Promise(ok => { const i = new Image(); /* décodée à part, avant de servir : pas d'arrêt au moment de la peindre */ i.onload = () => { if (i.decode) i.decode().catch(() => {}).then(() => ok(i)); else ok(i); }; i.onerror = () => ok(null); i.src = src; }); return imgs[src]; }
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 function coeur(g, x, y, s) { g.beginPath(); g.moveTo(x, y + s * .82); g.bezierCurveTo(x - s * 1.5, y - s * .15, x - s * .75, y - s * 1.15, x, y - s * .35); g.bezierCurveTo(x + s * .75, y - s * 1.15, x + s * 1.5, y - s * .15, x, y + s * .82); g.closePath(); }
 function etoile(g, x, y, s) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * .52 : s; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }
@@ -107,9 +109,10 @@ async function sachet(cle) {
   g.fillStyle = ENCRE; rr(g, 70, h - j - 160, w - 140, 122, 61); g.fill(); g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke(); texte(g, nom, w / 2, h - j - (n ? 116 : 98), 420, 76, 62, '#fff'); for (let i = 0; i < n; i++) { coeur(g, w / 2 + (i - (n - 1) / 2) * 48, h - j - 66, 16); g.fillStyle = cle === 'expert' ? '#ffcf00' : cle === 'difficile' ? '#c9a5ff' : flash; g.fill(); }
   g.restore(); g.save(); g.translate(w, 0); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.fillStyle = cle === 'bonus' || cle === 'gratter' ? '#2c0070' : '#200048'; g.fillRect(0, 0, w, h); for (const y of [0, h - j]) { g.fillStyle = '#e000c0'; g.fillRect(0, y, w, j); } g.lineJoin = 'round'; for (const [t, y, s] of [['Bonbon', 176, 124], ['Class', 278, 104]]) { g.font = `400 ${s}px "Mochiy Pop One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 42; g.strokeStyle = '#180020'; g.strokeText(t, w / 2, y + 4); g.fillStyle = '#480040'; g.fillText(t, w / 2, y); } g.fillStyle = '#080008'; rr(g, 70, h - j - 160, w - 140, 122, 61); g.fill(); g.restore(); return cv;
 }
-const vignettes = {};
-function vignette(cle) { return vignettes[cle] || (vignettes[cle] = sachet(cle).then(a => CARD3D.packShot(a, 420, 600, -.06, cle === 'difficile' ? .22 : -.24, cle === 'moyen' || cle === 'expert' ? .035 : -.03) || aplat(a))); }
+const vignettes = {}; let suite = Promise.resolve();
+function vignette(cle) { return vignettes[cle] || (vignettes[cle] = suite = suite.then(() => new Promise(r => setTimeout(r, 0))).then(() => sachet(cle)).then(a => { const v = CARD3D.packShot(a, 420, 600, -.06, cle === 'difficile' ? .22 : -.24, cle === 'moyen' || cle === 'expert' ? .035 : -.03) || aplat(a); a.width = a.height = 0; return v; })); }
 /* sans 3D, le sachet à plat : seulement la face avant */
 function aplat(a) { const c = toile(420, 600); c.getContext('2d').drawImage(a, 0, 0, a.width / 2, a.height, 20, 15, 380, 570); return c; }
+{ const j = f => (...a) => { const r = f(...a); return r && r.then ? r.then(jetable) : jetable(r); }; question = j(question); oreille = j(oreille); dessin = j(dessin); dos = j(dos); }
 root.ART = { rare, ticket, feuille, question, oreille, dessin, dos, masqueQ, rectoBonus, versoBonus, masque, sachet, vignette, image, coeur, etoile };
 })(window);
