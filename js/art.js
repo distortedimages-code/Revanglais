@@ -108,6 +108,8 @@ async function sachet(cle) {
   g.restore(); g.save(); g.translate(w, 0); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.fillStyle = cle === 'bonus' || cle === 'gratter' ? '#2c0070' : '#200048'; g.fillRect(0, 0, w, h); for (const y of [0, h - j]) { g.fillStyle = '#e000c0'; g.fillRect(0, y, w, j); } g.lineJoin = 'round'; for (const [t, y, s] of [['Bonbon', 176, 124], ['Class', 278, 104]]) { g.font = `400 ${s}px "Mochiy Pop One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 42; g.strokeStyle = '#180020'; g.strokeText(t, w / 2, y + 4); g.fillStyle = '#480040'; g.fillText(t, w / 2, y); } g.fillStyle = '#080008'; rr(g, 70, h - j - 160, w - 140, 122, 61); g.fill(); g.restore(); return cv;
 }
 const vignettes = {};
-function vignette(cle) { return vignettes[cle] || (vignettes[cle] = sachet(cle).then(a => CARD3D.packShot(a, 420, 600, -.06, cle === 'difficile' ? .22 : -.24, cle === 'moyen' || cle === 'expert' ? .035 : -.03) || a)); }
+function vignette(cle) { return vignettes[cle] || (vignettes[cle] = sachet(cle).then(a => CARD3D.packShot(a, 420, 600, -.06, cle === 'difficile' ? .22 : -.24, cle === 'moyen' || cle === 'expert' ? .035 : -.03) || aplat(a))); }
+/* sans 3D, le sachet à plat : seulement la face avant */
+function aplat(a) { const c = toile(420, 600); c.getContext('2d').drawImage(a, 0, 0, a.width / 2, a.height, 20, 15, 380, 570); return c; }
 root.ART = { rare, ticket, feuille, question, oreille, dessin, dos, masqueQ, rectoBonus, versoBonus, masque, sachet, vignette, image, coeur, etoile };
 })(window);
