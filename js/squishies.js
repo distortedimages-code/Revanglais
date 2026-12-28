@@ -265,7 +265,7 @@ vec4 fond(vec3 p,vec3 n){return vec4(0.);}`, abso: [.05, .95, .50], corps: [1.0,
     objets: [['f', .165], ['k', .17], ['o', .18], ['b', .095], ['f', .15], ['b', .085], ['k', .14], ['b', .10]].map(([k, r], i) => ({ a: k === 'b' ? [r, r, r] : [r, r * .30, r], flot: 1.0 + (i % 3 - 1) * .006, p: [[-.2, .3, .1], [.18, .12, -.05], [-.1, -.1, .12], [.2, .4, .1], [.12, -.3, .05], [-.25, .08, -.1], [-.05, -.45, 0], [.02, .22, .22]][i], sonne: 'ploc' })),
     objet: FR + `#define CUBE(i) false
 vec4 objet(float i,vec3 q,inout float br){vec3 c;br=.8;if(i<.5||(i>3.5&&i<4.5))c=fraise(q);else if((i>.5&&i<1.5)||(i>5.5&&i<6.5))c=kiwi(q);else if(i>1.5&&i<2.5)c=agrume(q,vec3(1.,.56,.08),vec3(1.,.50,.04));else{c=mix(vec3(.20,.20,.55),vec3(.42,.42,.80),.5+.5*q.y);c=mix(c,vec3(.10,.08,.28),(1.-sm(.16,.24,length(q.xz)))*step(0.,q.y));}return vec4(c,1.);}`,
-    phy: { plein: .93, k: 9, c: 4.5, entraine: .93, trainee: 5, vague: .22, calme: 2, bulles: .5, vb: .07, visc: 3, force: .5, vide: .10, grosse: 1.4 }, bec: { p: [0, .955, 0], r: .125, large: .37, max: .74, force: 1.75 } },
+    phy: { face: 5, plein: .93, k: 9, c: 4.5, entraine: .93, trainee: 5, vague: .22, calme: 2, bulles: .5, vb: .07, visc: 3, force: .5, vide: .10, grosse: 1.4 }, bec: { p: [0, .955, 0], r: .125, large: .37, max: .74, force: 1.75 } },
   relief: `float relief(vec3 p){if(p.y>5.)return 0.;float a=atan(p.x,p.z);if(p.y<-.80)return .016*sin(p.y*110.);if(p.y>.76&&p.y<.93)return .014*sin((p.y+a*.0085)*150.);return 0.;}`,
   peint: `void peint(inout Mat m,vec3 p,vec3 n){if(p.y>5.){float k=mod(floor(p.x+.5),3.);vec3 c=k<.5?vec3(1.,.40,.62):k<1.5?vec3(1.,.96,.97):vec3(.52,.92,.84);m.c=c*mix(vec3(1.),vec3(.86,.66,.80),1.-sm(.02,.30,abs(fract(p.x)-.5)));vec2 g=vec2(p.x*1.,p.z*6.),h=hash3(vec3(floor(g),3.)).xy;m.c=mix(m.c,h.x>.93?vec3(1.,.82,.25):vec3(.95,.12,.25),step(.86,h.x)*(1.-sm(.22,.32,length((fract(g)-.5-(h.yx-.5)*.2)*vec2(1.,1.3))))*step(.12,p.z));m.gel=.45;m.lisse=.96;m.verni=1.;return;}
 float corps=sm(-.80,-.785,p.y)*(1.-sm(.555,.57,p.y));verre=corps;m.lisse=.95;m.verni=1.;m.c=mix(vec3(1.,.34,.58),vec3(1.,.98,.99),step(.62,p.y)*step(p.y,5.));if(p.y>.92&&length(p.xz)<.125){m.c=vec3(.96,.30,.50);m.gel=.8;}
@@ -329,9 +329,69 @@ aj('ourson', 'jus', 'Gummy bear', 'Ourson gélifié', '#ff5ac8', Object.assign({
     objets: [0, 1, 2, 3, 4].map(i => ({ a: [.165, .045, .165], flot: [1.04, .97, 1.02, .98, 1.03][i], p: [.2 * cos(i * 2), -.3 + i * .18, .2 * sin(i * 2)], r: .10, sonne: 'etoile' })),
     objet: `#define CUBE(i) false
 vec4 objet(float i,vec3 q,inout float br){float r=length(q.xz),a=atan(q.x,q.z);float s=1.-sm(-.02,.03,r-.60*(1.+.38*cos(a*5.)));br=1.6;vec3 c=mod(i,2.)<.5?vec3(1.,.86,.30):vec3(.62,.95,1.);return vec4(c,s);}`,
-    phy: { plein: .74, k: 62, c: 1.6, entraine: .45, trainee: 2.4, vague: 1, calme: 1, bulles: 1, vb: .5 } },
+    phy: { face: 3, plein: .74, k: 62, c: 1.6, entraine: .45, trainee: 2.4, vague: 1, calme: 1, bulles: 1, vb: .5 } },
   relief: 'float relief(vec3 p){return 0.;}',
   peint: `void peint(inout Mat m,vec3 p,vec3 n){m.c=vec3(1.,.36,.80);m.gel=.95;m.lisse=.97;m.verni=1.;m.gl=.35;m.glc=vec3(1.,.8,.95);float c=cuve(p);verre=1.-sm(.075,.115,c);if(p.z>.44&&p.y>.18){m.c=vec3(1.,.72,.90);}vec2 q=p.xy;float av=sm(.05,.3,n.z)*step(.1,p.z);for(int i=0;i<2;i++){float d=i==0?-1.:1.;float y=ellip(q,vec2(d*.20,.56),vec2(.058,.075),.10)*av;m.c=mix(m.c,vec3(.05,.01,.04),y);m.gel*=1.-y;m.gl*=1.-y;verre*=1.-y;float h=ellip(q,vec2(d*.20-.018,.588),vec2(.022,.026),.2)*av;m.c=mix(m.c,vec3(1.),h);m.lum+=h*.7;float j=ellip(q,vec2(d*.32,.42),vec2(.075,.05),.4)*av;m.c=mix(m.c,vec3(1.,.14,.40),j*.6);verre*=1.-j*.5;}float ne=ellip(q,vec2(0.,.425),vec2(.055,.040),.12)*step(.4,p.z);m.c=mix(m.c,vec3(.05,.01,.04),ne);m.gel*=1.-ne;verre*=1.-ne;float bo=(1.-sm(.009,.017,abs(length(vec2(abs(q.x)-.05,q.y-.355))-.05)))*step(q.y,.355)*step(.4,p.z);m.c=mix(m.c,vec3(.10,.01,.06),bo);verre*=1.-bo;m.gel*=1.-bo;}` });
-root.SERIES = [['star', 'Édition spéciale', '#ffb347'], ['miam', 'Nourriture réaliste', '#ff8a1e'], ['noel', 'Noël', '#12b76a'], ['hallo', 'Halloween', '#8a3dff'], ['dump', 'Dumplings', '#ff2e93'], ['croq', 'Goûter croustillant', '#d98a3a'], ['nuage', 'Animaux en mousse', '#4aa8ff'], ['dino', 'Dinos à modeler', '#0fa37a'], ['jus', 'Gourmandises liquides', '#ff5a3c']];
+/* ---------- trésors royaux : on ne les gagne que dans le coffre du mode Ultime ---------- */
+/* la boule à neige, avec Momo couronnée dedans */
+const GLO = [[-.98, .60], [-.86, .66], [-.62, .56], [-.50, .52]], rGlo = pal(GLO), SGL = m => (x, y, z) => max(bou(x, y - .16, z, .78 - m), -.44 - y);
+const blanc = (a, p) => ({ fixe: 1, a, p, m: [1 / a[0], 0, 0, 0, 1 / a[1], 0, 0, 0, 1 / a[2]] });
+aj('globe', 'royal', 'Snow globe', 'Boule à neige', '#ff7ab8', Object.assign({}, EAU, { raideur: 150 }), 'liquide', { vue: [.10, -.22], ombre: '120,50,100',
+  f(x, y, z) { let d = bou(x, y - .16, z, .78); return u(d, tourne(rGlo, x, y, z, -.98, -.44, .06), .03); },
+  liq: { astuce: 'Secoue-la fort : la neige tourbillonne autour de la reine !', c: SGL(.05), cuve: `float cuve(vec3 p){return max(length(p-vec3(0.,.16,0.))-.73,-.44-p.y);}vec4 fond(vec3 p,vec3 n){float s=1.-sm(-.43,-.36,p.y+.05*sin(p.x*7.)*cos(p.z*6.));vec3 c=mix(vec3(.30,.36,.85),vec3(1.,.62,.85),sm(.75,-.35,p.y));vec3 g=p*7.;float e=(1.-sm(.05,.11,length(fract(g)-.5)))*step(.80,hash3(floor(g)).x)*step(0.,p.y);c+=vec3(1.,.95,.7)*e;return vec4(mix(c,vec3(1.05,1.05,1.12),s),.92);}`, abso: [.16, .10, .02], corps: [.72, .84, 1.0], trouble: .10, fond: [1., 1., 1.1], neige: 1,
+    objets: [blanc([.255, .25, .22], [0, -.24, 0]), blanc([.25, .215, .205], [0, .085, .02]), blanc([.062, .21, .05], [-.115, .37, 0]), blanc([.062, .21, .05], [.115, .37, 0]), { fixe: 1, a: [.13, .06, .13], p: [0, .33, .03], m: [1 / .13, 0, 0, 0, 1 / .062, 0, 0, 0, 1 / .13] }, blanc([.085, .055, .05], [-.075, -.09, .19]), blanc([.085, .055, .05], [.075, -.09, .19]), blanc([.10, .075, .11], [-.13, -.42, .10]), blanc([.10, .075, .11], [.13, -.42, .10])],
+    objet: `#define CUBE(i) false
+#define TIGE(i) (i==4)
+vec4 objet(float i,vec3 q,inout float br){br=.35;vec3 c=vec3(1.,.985,.97);if(i>.5&&i<1.5){float f=step(0.,q.z);vec2 e=vec2(abs(q.x)-.40,q.y+.02);float y=(1.-sm(.12,.16,length(e*vec2(1.15,.85))))*f;c=mix(c,vec3(.10,.03,.10),y);c=mix(c,vec3(1.),(1.-sm(.03,.06,length(e-vec2(-.035,.06))))*f);c=mix(c,vec3(1.,.50,.66),(1.-sm(.08,.20,length((vec2(abs(q.x)-.62,q.y+.26))*vec2(1.,1.5))))*f*.85);float b=1.-sm(.018,.038,abs(length(vec2(abs(q.x)-.075,q.y+.20))-.075));c=mix(c,vec3(.35,.06,.16),b*step(q.y,-.20)*f);return vec4(c,1.);}
+if(i>1.5&&i<3.5){float d=1.-sm(.45,.75,length(q.xy*vec2(1.,.9)));return vec4(mix(c,vec3(1.,.62,.78),d*step(0.,q.z)),1.);}
+if(i>3.5&&i<4.5){float a=atan(q.x,q.z);float h=-.25+1.1*abs(cos(a*2.5));br=2.4;vec3 g=mix(vec3(1.,.72,.16),vec3(1.,.90,.45),.5+.5*sin(a*3.));g=mix(g,vec3(1.,.18,.52),1.-sm(.10,.16,length(vec2((fract(a*5./6.2832+.5)-.5)*1.4,(q.y+.45)*.5))));return vec4(g,step(q.y,h));}
+if(i>4.5&&i<6.5)return vec4(1.,.22,.56,1.);return vec4(c,1.);}`,
+    phy: { plein: .985, k: 60, c: 2, entraine: .3, vague: 1.3, calme: .55, bulles: .4, vb: .5, tombe: .13 } },
+  relief: `float relief(vec3 p){float a=atan(p.x,p.z);return p.y<-.60&&p.y>-.90&&(p.z<0.||abs(p.x)>.20)?.014*sm(.35,.6,abs(sin(a*9.)))*sm(-.60,-.66,p.y)*sm(-.90,-.85,p.y):0.;}`,
+  peint: `void peint(inout Mat m,vec3 p,vec3 n){m.lisse=.97;m.verni=1.;float r=length(p.xz);if(p.y>-.445&&(r<.60||p.y>-.40)){verre=1.;m.c=vec3(1.);return;}
+m.c=mix(vec3(1.,.36,.66),vec3(1.,.60,.82),sm(-.95,-.5,p.y));m.lisse=.9;float o=max(1.-sm(.020,.026,abs(p.y+.485)),1.-sm(.022,.028,abs(p.y+.925)));m.c=mix(m.c,vec3(1.,.74,.18),o);m.gl=.5;m.glc=vec3(1.,.85,.6);
+/* un cœur doré */
+vec2 q=(p.xy-vec2(0.,-.735))*vec2(1.08,1.);q.y-=sqrt(abs(q.x))*.20-.03;float e=length(q)-.115;float pl=(1.-sm(-.004,.004,e))*sm(.1,.3,n.z);m.c=mix(m.c,vec3(1.,.97,.93),(1.-sm(.016,.022,e))*sm(.1,.3,n.z));m.c=mix(m.c,mix(vec3(1.,.68,.12),vec3(1.,.90,.45),sm(-.1,.1,p.y+.735+p.x*.4)),pl);m.gl*=1.-pl;m.lisse=.95;}` });
+
+/* la lampe à lave */
+const LAV = [[-.60, .30], [-.42, .49], [-.15, .51], [.70, .29], [.80, .27]], rLav = pal(LAV), PIED = pal([[-1.02, .50], [-.55, .315]]), COIF = pal([[.66, .285], [1.02, .185]]);
+aj('lave', 'royal', 'Lava lamp', 'Lampe à lave', '#ff6a3c', Object.assign({}, EAU, { raideur: 135 }), 'liquide', { vue: [.06, -.25], ombre: '140,40,90', boite: 1.2, fin: 58,
+  f(x, y, z) { let d = tourne(rLav, x, y, z, -.60, .78, .03); d = u(d, tourne(PIED, x, y, z, -1.02, -.53, .045), .02); return u(d, tourne(COIF, x, y, z, .68, 1.02, .05), .02); },
+  liq: { astuce: 'Regarde les bulles monter et se mélanger. Appuie dessus : ça les réchauffe !', c: cuveT(rLav, .045, -.56, .74), cuve: palG('rv', LAV) + cuveG('rv', .045, -.56, .74) + 'vec4 fond(vec3 p,vec3 n){return vec4(0.);}', abso: [.55, 1.5, .22], corps: [.62, .30, 1.0], trouble: .55, fond: [1.35, .95, 1.5], lave: { bas: -.47, haut: .69 },
+    objets: [.17, .125, .145, .095, .11, .08].map((r, i) => ({ a: [r, r, r], flot: 1, vif: [1, 1.25, .9, 1.4, 1.15, 1.5][i], p: [.15 * cos(i * 2.2), [-.30, .02, .40, -.12, .22, .55][i], .15 * sin(i * 2.2)] })),
+    objet: `#define CUBE(i) false
+vec4 objet(float i,vec3 q,inout float br){br=1.1;float h=sm(-.55,.65,q.y);return vec4(mix(vec3(1.25,.88,.28),vec3(1.12,.26,.52),h)*(1.10-.10*h),1.);}`,
+    phy: { plein: .965, k: 55, c: 2.2, entraine: .5, trainee: 2.6, vague: .7, calme: 1.3, bulles: .25, vb: .3, fusion: .50 } },
+  relief: `float relief(vec3 p){return p.y<-.62||p.y>.76?.007*sin(p.y*70.):0.;}`,
+  peint: `void peint(inout Mat m,vec3 p,vec3 n){m.lisse=.97;m.verni=1.;if(p.y<-.525||p.y>.705){m.c=mix(vec3(1.,.40,.66),vec3(1.,.66,.84),sm(-1.,-.55,p.y)*step(p.y,0.)+sm(1.,.7,p.y)*step(0.,p.y));m.gl=.6;m.glc=vec3(1.,.9,.7);float o=max(1.-sm(.018,.024,abs(p.y+.555)),max(1.-sm(.018,.024,abs(p.y-.73)),1.-sm(.02,.026,abs(p.y+.965))));m.c=mix(m.c,vec3(1.,.74,.18),o);vec2 q=p.xy-vec2(0.,-.765);q.y*=1.05;visage(m,p,n.z*step(p.y,-.5),vec2(0.,-.755),.50);return;}verre=1.;}` });
+
+/* la potion galaxie */
+const FIOLE = m => (x, y, z) => max(u(bou(x, y + .33, z, .69 - m), max(hypot(x, z) - .185 + m, -.2 - y), .20), -.93 + m - y, y - .60);
+aj('elixir', 'royal', 'Galaxy potion', 'Potion galaxie', '#6a3dff', EAU, 'liquide', { vue: [.10, -.28], ombre: '70,30,140', boite: 1.2, fin: 56,
+  f(x, y, z) { let d = -u(-FIOLE(0)(x, y, z), .93 + y, .06); d = u(d, tourne(() => .245, x, y, z, .55, .665, .04), .02); return u(d, tourne(y => .165 + .03 * ss(.6, .95, y), x, y, z, .55, .93, .03), .015); },
+  liq: { astuce: 'Fais-la tourner : les étoiles filent dans la galaxie. Secoue pour tout mélanger !', c: (x, y, z) => max(FIOLE(.05)(x, y, z), y - .52), cuve: `float cuve(vec3 p){float a=length(p+vec3(0.,.33,0.))-.64,b=max(length(p.xz)-.135,-.2-p.y),h=max(.20-abs(a-b),0.)/.20;return max(min(a,b)-h*h*.05,max(-.88-p.y,p.y-.52));}vec4 fond(vec3 p,vec3 n){vec3 q=p*2.2+Flux*1.4;float a=noise(q+vec3(0.,time*.10,0.)),b=noise(q*2.1+a*2.5);vec3 c=mix(vec3(.10,.06,.55),vec3(.95,.18,.80),sm(.35,.75,a));c=mix(c,vec3(.12,.80,1.),sm(.55,.85,b)*.75);vec3 g=p*13.;c+=vec3(1.,.95,.85)*(1.-sm(.06,.13,length(fract(g)-.5)))*step(.74,hash3(floor(g)).x)*1.4;return vec4(c*1.35,1.);}`, fondLiq: 1, abso: [.55, .85, .10], corps: [.42, .22, 1.0], trouble: .42, fond: [1.1, 1.0, 1.4], eclat: 1, or: [1, .86, .55],
+    objets: [0, 1, 2, 3, 4, 5].map(i => ({ a: i < 4 ? [.15 - .02 * i, .04, .15 - .02 * i] : [.13, .13, .13], flot: [1.03, .985, 1.01, .99, 1.0, .98][i], p: [.28 * cos(i * 1.9), -.65 + i * .09, .28 * sin(i * 1.9)], r: .11, sonne: 'etoile' })),
+    objet: `#define CUBE(i) false
+vec4 objet(float i,vec3 q,inout float br){br=1.8;if(i>3.5){vec3 c=i<4.5?mix(vec3(1.,.55,.30),vec3(1.,.80,.55),.5+.5*sin(q.y*9.+sin(q.x*3.))):mix(vec3(.30,.85,1.),vec3(.75,1.,.95),.5+.5*sin(q.y*7.));return vec4(c,1.);}float r=length(q.xz),a=atan(q.x,q.z);return vec4(1.25,1.10,.42,1.-sm(-.02,.03,r-.60*(1.+.38*cos(a*5.))));}`,
+    phy: { face: 4, plein: .86, k: 60, c: 1.6, entraine: .5, trainee: 2, vague: 1.1, calme: .9, bulles: 1.6, vb: .5 } },
+  relief: 'float relief(vec3 p){return 0.;}',
+  peint: `void peint(inout Mat m,vec3 p,vec3 n){m.lisse=.97;m.verni=1.;if(p.y>.672){float k=noise(p*18.);m.c=mix(vec3(.80,.52,.30),vec3(.93,.70,.44),k);m.lisse=.3;m.verni=.1;return;}if(p.y>.545){m.c=vec3(1.,.98,1.);verre=.35;return;}verre=1.;m.c=vec3(1.);float ru=1.-sm(.030,.036,abs(p.y-.30));if(ru>.0){m.c=mix(m.c,vec3(1.,.74,.18),ru);verre=1.-ru;}
+/* une étoile dorée avec un visage */
+vec2 q=p.xy-vec2(0.,-.42);float r=length(q),a=atan(q.x,q.y),e=r-.255*(1.+.17*cos(a*5.));float s=(1.-sm(-.004,.004,e))*sm(.05,.2,n.z);m.c=mix(m.c,mix(vec3(1.,.80,.22),vec3(1.,.92,.50),sm(.2,-.2,e*3.+q.y)),s);m.c=mix(m.c,vec3(1.,.98,.90),(1.-sm(.010,.016,abs(e+.020)))*s);verre*=1.-s;visage(m,p,s*n.z,vec2(0.,-.425),.42);}` });
+
+/* le cœur de cristal */
+const co2 = (x, y) => { x = sqrt(x * x + .035 * ss(.1, -.75, y)) / 1.42; y = (y + .98) / 1.42; let d; if (y + x > 1) d = hypot(x - .25, y - .75) - .35355; else { const m = .5 * max(x + y, 0); d = sqrt(min(x * x + (y - 1) * (y - 1), (x - m) * (x - m) + (y - m) * (y - m))) * (x > y ? 1 : -1); } return d * 1.42; };
+const COE = m => (x, y, z) => hypot(max(co2(x, y) + .33, 0), z * 1.05) - .33 + m;
+aj('coeur', 'royal', 'Crystal heart', 'Cœur de cristal', '#ff3d8f', Object.assign({}, EAU, { long: 1.1 }), 'liquide', { vue: [.06, -.26], ombre: '140,30,90', boite: 1.25, fin: 64,
+  f(x, y, z) { let d = COE(0)(x, y, z); return u(d, tourne(y => .20 + .045 * ss(.5, .78, y), x, y, z, .36, .76, .03), .02); },
+  liq: { astuce: 'Penche-le doucement : les petits cœurs et les paillettes voyagent dedans.', c: COE(.05), cuve: `float cuve(vec3 p){vec2 q=vec2(sqrt(p.x*p.x+.035*sm(.1,-.75,p.y)),p.y+.98)/1.42;float d;if(q.y+q.x>1.)d=length(q-vec2(.25,.75))-.35355;else{float m=.5*max(q.x+q.y,0.);vec2 a=q-vec2(0.,1.),b=q-vec2(m);d=sqrt(min(dot(a,a),dot(b,b)))*sign(q.x-q.y);}return length(vec2(max(d*1.42+.33,0.),p.z*1.05))-.28;}vec4 fond(vec3 p,vec3 n){return vec4(0.);}`, abso: [1.15, .16, .22], corps: [.30, .92, .95], trouble: .48, fond: [1.1, 1.25, 1.3], eclat: 1, or: [1.3, .72, 1.05],
+    objets: [0, 1, 2, 3, 4, 5].map(i => ({ a: [.17 - .012 * i, .045, .17 - .012 * i], flot: [1.03, .97, 1.015, .985, 1.02, .975][i], p: [.3 * cos(i * 1.05), -.1 + .16 * sin(i * 2), 0], r: .115, sonne: 'etoile' })),
+    objet: `#define CUBE(i) false
+vec4 objet(float i,vec3 q,inout float br){br=1.9;vec2 f=q.xz*1.05;f.x*=1.08;f.y-=sqrt(abs(f.x))*.52-.20;float s=1.-sm(.60,.66,length(f));vec3 c=mod(i,3.)<.5?vec3(1.,.20,.52):mod(i,3.)<1.5?vec3(1.,.62,.80):vec3(1.,.80,.28);return vec4(c,s);}`,
+    phy: { face: 4, plein: .90, k: 55, c: 1.7, entraine: .5, trainee: 2.2, vague: 1, calme: 1, bulles: 1, vb: .5 } },
+  relief: 'float relief(vec3 p){return 0.;}',
+  peint: `void peint(inout Mat m,vec3 p,vec3 n){m.lisse=.97;m.verni=1.;m.c=vec3(1.);float r=length(p.xz);if(p.y>.445&&r<.275&&(r>.10||p.y>.6)&&p.y>.445+.9*max(0.,abs(p.x)-.20)){float a=atan(p.x,p.z);m.c=mix(vec3(1.,.70,.14),vec3(1.,.88,.42),sm(.45,.74,p.y));vec2 g=vec2((fract(a*5./6.2832+.5)-.5)*1.1,p.y-.60);float j=1.-sm(.055,.064,length(g*vec2(.9,1.)));m.c=mix(m.c,vec3(1.,.14,.48),j);m.lisse=.95;if(p.y>.72&&r<.19)m.c=vec3(.95,.16,.46);return;}
+verre=1.;float b=1.-sm(.040,.052,abs(p.z));m.c=mix(m.c,vec3(1.,.76,.22),b);verre=1.-b;visage(m,p,n.z*step(0.,p.z),vec2(0.,-.16),.56);if(p.z>.1&&n.z>.05)verre=min(verre,1.-sm(.02,.2,length(m.c-vec3(1.))*(1.-b)));}` });
+root.SERIES = [['star', 'Édition spéciale', '#ffb347'], ['royal', 'Trésors royaux', '#ffb800'], ['miam', 'Nourriture réaliste', '#ff8a1e'], ['noel', 'Noël', '#12b76a'], ['hallo', 'Halloween', '#8a3dff'], ['dump', 'Dumplings', '#ff2e93'], ['croq', 'Goûter croustillant', '#d98a3a'], ['nuage', 'Animaux en mousse', '#4aa8ff'], ['dino', 'Dinos à modeler', '#0fa37a'], ['jus', 'Gourmandises liquides', '#ff5a3c']];
 root.SQID = Object.fromEntries(L.map(s => [s.id, s]));
 })(window);

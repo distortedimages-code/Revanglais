@@ -10,7 +10,7 @@ const NB = 12;
 /* ---------- la peinture du dedans : un rayon part de la peau, traverse le liquide et rencontre ce qui flotte ---------- */
 function glsl(d) {
   const l = d.liq, n = l.objets.length, D = Object.assign({ abso: [.3, .3, .3], corps: [1, .5, .6], trouble: 1.2, fond: [1, .97, .95], mousse: [1, .98, .94], gaz: 0, eclat: 0, verre: [1, 1, 1] }, l);
-  const lin = a => a.map(x => Math.pow(x, 2.2)); D.corps = lin(D.corps); D.mousse = lin(D.mousse); return `uniform vec3 Up;uniform vec4 Niv;uniform vec3 Flux;uniform vec4 Bu[${NB}];
+  const lin = a => a.map(x => Math.pow(x, 2.2)); D.corps = lin(D.corps); D.mousse = lin(D.mousse); return `uniform vec4 Bu[${NB}];
 #define NI ${Math.max(1, n)}
 uniform vec3 Ic[NI];uniform mat3 Im[NI];
 float verre=0.;
@@ -18,6 +18,9 @@ ${n ? l.objet : '#define CUBE(i) false\nvec4 objet(float i,vec3 q,inout float br
 #ifndef TIGE
 #define TIGE(i) false
 #endif
+${l.lave ? `/* la lave : des boules qui se fondent les unes dans les autres, et une réserve au fond et en haut */
+float fusion(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float lave(vec3 p){float d=p.y-(${l.lave.bas.toFixed(3)})+.02*sin(p.x*7.+time*.8)*sin(p.z*6.-time*.6);d=fusion(d,(${l.lave.haut.toFixed(3)})-p.y,.05);${l.objets.map((q, i) => `d=fusion(d,length((p-Ic[${i}])*vec3(1.,.92,1.))-${q.a[0].toFixed(3)},.13);`).join('')}return max(d,cuve(p)+.012);}` : ''}
 /* hauteur au-dessus du liquide, vagues comprises */
 float haut(vec3 s){vec3 a=normalize(cross(Up,vec3(.31,.2,.93))),b=cross(Up,a);float x=dot(s,a),y=dot(s,b);return dot(s,Up)-Niv.x-Niv.y*(sin(x*5.2+time*8.)*.6+sin(y*7.4-time*9.7+x*2.)*.45);}
 vec4 liquide(vec3 ro,vec3 rd,mat3 R,vec3 V,vec3 L){
@@ -37,7 +40,15 @@ vec4 liquide(vec3 ro,vec3 rd,mat3 R,vec3 V,vec3 L){
  float len=max(0.,d1-d0);
  /* ce qui flotte : l'objet le plus proche */
  float ti=T,id=-1.;vec3 qi=vec3(0.),ni=vec3(0.);
- for(int i=0;i<NI;i++){vec3 o=Im[i]*(ro-Ic[i]),e=Im[i]*rd;
+ ${l.lave ? `{float t=d0+.002;float ok=0.;
+ #ifdef LEGER
+ for(int i=0;i<12;i++){
+ #else
+ for(int i=0;i<22;i++){
+ #endif
+  float k=lave(ro+rd*t);if(k<.006){ok=1.;break;}t+=k*.92;if(t>T)break;}
+  if(ok>.5&&t<T){ti=t;id=0.;qi=ro+rd*t;float e=.012;ni=normalize(vec3(lave(qi+vec3(e,0,0))-lave(qi-vec3(e,0,0)),lave(qi+vec3(0,e,0))-lave(qi-vec3(0,e,0)),lave(qi+vec3(0,0,e))-lave(qi-vec3(0,0,e))));}}
+ for(int i=0;i<0;i++){` : ' for(int i=0;i<NI;i++){'}vec3 o=Im[i]*(ro-Ic[i]),e=Im[i]*rd;
   if(CUBE(i)){vec3 iv=1./(e+vec3(1e-5)),t0=(-1.-o)*iv,t1=(1.-o)*iv,mi=min(t0,t1),ma=max(t0,t1);float a=max(max(mi.x,mi.y),mi.z),b=min(min(ma.x,ma.y),ma.z);if(b>a&&b>0.){a=max(a,0.);if(a<ti){ti=a;id=float(i);qi=o+e*a;vec3 w3=qi*qi;w3*=w3;ni=normalize(qi*w3)*Im[i];}}}
   else if(TIGE(i)){float A=dot(e.xz,e.xz),B=dot(o.xz,e.xz),C=dot(o.xz,o.xz)-1.,k=B*B-A*C;if(k>0.){float a=(-B-sqrt(k))/A;vec3 h=o+e*a;if(a>=0.&&a<ti&&abs(h.y)<1.){ti=a;id=float(i);qi=h;ni=vec3(h.x,0.,h.z)*Im[i];}}}
   else{float A=dot(e,e),B=dot(o,e),C=dot(o,o)-1.,k=B*B-A*C;if(k>0.){float a=(-B-sqrt(k))/A;if(a<0.&&C<0.)a=0.;if(a>=0.&&a<ti){ti=a;id=float(i);qi=o+e*a;ni=qi*Im[i];}}}}
@@ -45,7 +56,7 @@ vec4 liquide(vec3 ro,vec3 rd,mat3 R,vec3 V,vec3 L){
  /* le fond, vu à travers */
  vec3 ne=normalize(vec3(cuve(pe+vec3(.02,0,0))-cuve(pe-vec3(.02,0,0)),cuve(pe+vec3(0,.02,0))-cuve(pe-vec3(0,.02,0)),cuve(pe+vec3(0,0,.02))-cuve(pe-vec3(0,0,.02))));
  float loupe=pow(max(dot(R*ne,normalize(vec3(.42,-.55,-.60))),0.),5.),clair=max(dot(R*ne,normalize(vec3(.30,-.50,-.80))),0.);
- vec3 bg=${v3(D.fond)}*(.42+.42*clair+.95*loupe);vec4 pf=fond(pe,ne);bg=mix(bg,pf.rgb*(.45+.5*clair),pf.a);
+ vec3 bg=${v3(D.fond)}*(.42+.42*clair+.95*loupe);vec4 pf=fond(pe,ne);${l.fondLiq ? 'pf.a*=step(h1,0.);' : ''}bg=mix(bg,pf.rgb*(.45+.5*clair),pf.a);
  float A=h1<0.?1.:pf.a;vec3 c=bg*A;
  vec3 ab=${v3(D.abso)},co=${v3(D.corps)};float tb=${D.trouble.toFixed(3)};
  /* la lumière traverse le liquide : il la mange, et il en renvoie un peu */
@@ -65,6 +76,10 @@ vec4 liquide(vec3 ro,vec3 rd,mat3 R,vec3 V,vec3 L){
  /* paillettes : elles suivent le courant et s'allument une à une */
  for(int i=0;i<3;i++){float f=float(i),tt=.04+.15*f;vec3 s=ro+rd*tt;if(haut(s)>-.02||tt>T)continue;vec3 b=(s-Flux*(1.-.22*f))*(15.-2.6*f)+f*17.;vec3 g=floor(b),r3=hash3(g);vec3 o=fract(b)-.5-(r3-.5)*.6;float q=length(o-rd*dot(o,rd)*.8),a=(1.-sm(.13,.20+.14*r3.z,q))*step(r3.x,.62);if(a<.01)continue;vec3 j=normalize((hash3(g+5.)-.5)*2.+Flux*3.);float e=pow(max(dot(reflect(-V,R*j),L),0.),14.)+pow(abs(dot(R*j,V)),22.)*.6;c=mix(c,${v3(D.or || [1, .75, .25])}*(.5+.5*r3.y),a*.55*exp(-tt*2.));c+=${v3(D.or || [1, .75, .25])}*e*a*3.2*exp(-tt*1.5);}
  #endif
+ #if ${D.neige ? 1 : 0}
+ /* la neige : des flocons doux sur trois profondeurs, plus nombreux quand on secoue */
+ for(int i=0;i<4;i++){float f=float(i),tt=.05+.24*f;vec3 s=ro+rd*tt;if(haut(s)>-.02||tt>min(T,ti))continue;vec3 b=(s-Flux*(1.+.25*f))*(8.5-.9*f)+f*9.;vec3 g=floor(b),r3=hash3(g);vec3 o=fract(b)-.5-(r3-.5)*.5;float q=length(o-rd*dot(o,rd)*.85),a=(1.-sm(.10,.17+.12*r3.z,q))*step(r3.x,.20+.62*min(1.,Niv.w*1.6));c=mix(c,vec3(1.,1.,1.05)*1.08,a*.95);}
+ #endif
  /* les bulles */
  for(int i=0;i<NBU;i++){vec4 b=Bu[i];if(b.w<.004)continue;vec3 o=b.xyz-ro;float t=dot(o,rd);if(t<0.||t>min(T,ti))continue;vec3 e=ro+rd*t-b.xyz;float q=length(e)/b.w;if(q>1.05)continue;float a=1.-sm(.92,1.04,q);vec3 ev=R*e/b.w;c*=1.-a*sm(.55,.98,q)*.34;c+=a*(co*.5*sm(.35,1.,q)*max(0.,-ev.y+.35)+vec3(1.)*(1.-sm(.10,.24,length(ev.xy-vec2(-.36,.42))))*.95+vec3(.5)*(1.-sm(.06,.16,length(ev.xy-vec2(.34,-.42)))));}
  if(id>-.5&&ti<T){float br=.55;vec4 ob=objet(id,qi,br);vec3 No=normalize(R*normalize(ni));vec3 Vr=-(R*rd);float dl=max(dot(No,L)*.75+.25,0.);vec3 al=ob.rgb*ob.rgb;vec3 oc=al*(1.35*dl+.42+.25*max(No.y,0.))+env(reflect(-Vr,No),.12)*br*.12+vec3(1.)*pow(max(dot(normalize(L+Vr),No),0.),50.)*br*.55;
@@ -81,7 +96,7 @@ function sim(d, B, leger) {
   const o = { Up: [0, 1, 0], niv: 0, amp: 0, mousse: P.mousse, agite: 0, flux: [0, 0, 0], Bu: new Float32Array(NB * 4), Ic: new Float32Array(Math.max(1, l.objets.length) * 3), Im: new Float32Array(Math.max(1, l.objets.length) * 9), L: 0, sons: [], brin: null };
   let nx = 0, nz = 0, vx = 0, vz = 0, E = 0, tb = 0, dernier = 0, creuxP = 0, sG = [0, -1, 0], T = 0, wl = [0, 0, 0], nivA = null, dc0 = -1; const g3 = (p, e = .02) => { const v = [C(p[0] + e, p[1], p[2]) - C(p[0] - e, p[1], p[2]), C(p[0], p[1] + e, p[2]) - C(p[0], p[1] - e, p[2]), C(p[0], p[1], p[2] + e) - C(p[0], p[1], p[2] - e)], n = Math.hypot(...v) || 1; return v.map(x => x / n); };
   const rnd = (a, b) => a + Math.random() * (b - a), obj = l.objets.map((q, i) => { const p = q.p || [rnd(-.2, .2), rnd(-.5, .4), rnd(-.2, .2)], a = q.a; return { ...q, W: app(B.R, p), V: [0, 0, 0], w: [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], Q: q.fixe ? null : orient(i), rr: q.r || Math.cbrt(a[0] * a[1] * a[2]) }; }), bul = Array.from({ length: leger ? 7 : NB }, () => ({ r: 0, R: 0, W: [0, 0, 0], v: 0, ph: Math.random() * 7 }));
-  function orient(i) { const a = i * 2.4, b = .5 + i * .9; return rot([Math.sin(a) * b, Math.cos(a * 1.3) * b, Math.sin(a * .7) * b], [1, 0, 0, 0, 1, 0, 0, 0, 1]); }
+  function orient(i) { if (P.face) { const a = i * 2.4; return rot([Math.sin(a) * .5, Math.cos(a) * .5, a], [1, 0, 0, 0, 0, 1, 0, -1, 0]); } const a = i * 2.4, b = .5 + i * .9; return rot([Math.sin(a) * b, Math.cos(a * 1.3) * b, Math.sin(a * .7) * b], [1, 0, 0, 0, 1, 0, 0, 0, 1]); }
   function rot(w, Q) { const a = Math.hypot(...w); if (a < 1e-6) return Q; const x = w[0] / a, y = w[1] / a, z = w[2] / a, c = Math.cos(a), s = Math.sin(a), t = 1 - c, R = [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c], O = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) O[j * 3 + i] = R[i] * Q[j * 3] + R[3 + i] * Q[j * 3 + 1] + R[6 + i] * Q[j * 3 + 2]; return O; }
   function redresse(Q) { const n = (i, k) => { for (let j = 0; j < 3; j++) Q[i + j] /= k; }; n(0, Math.hypot(Q[0], Q[1], Q[2])); const k = Q[0] * Q[3] + Q[1] * Q[4] + Q[2] * Q[5]; for (let j = 0; j < 3; j++) Q[3 + j] -= k * Q[j]; n(3, Math.hypot(Q[3], Q[4], Q[5])); Q[6] = Q[1] * Q[5] - Q[2] * Q[4]; Q[7] = Q[2] * Q[3] - Q[0] * Q[5]; Q[8] = Q[0] * Q[4] - Q[1] * Q[3]; }
   function bulle(p, r) { const b = bul.find(b => b.r < .004 && b.R === 0); if (!b) return; b.W = app(B.R, p); b.R = r; b.r = .005; b.v = 0; }
@@ -95,15 +110,16 @@ function sim(d, B, leger) {
     /* gargouillis quand la vague revient */
     const sl = Math.hypot(vx, vz); if (sl > 2.2 && T - dernier > .17 && Math.hypot(nx, nz) < .22) { dernier = T; o.sons.push(['glou', Math.min(1, sl / 9)]); }
     /* le courant entraîne les paillettes */
-    const we = inv(B.R, w); for (let i = 0; i < 3; i++) o.flux[i] += (-we[(i + 1) % 3] * .05 + Math.sin(time * .7 + i * 2) * .02 * (1 + E * 5)) * dt;
+    const we = inv(B.R, w); for (let i = 0; i < 3; i++) o.flux[i] += (-we[(i + 1) % 3] * .05 + Math.sin(time * .7 + i * 2) * .02 * (1 + E * 5) - (P.tombe ? up[i] * P.tombe * (1 + E * 1.5) - Math.sin(time * 1.9 + i * 2.1) * E * .5 : 0)) * dt;
     const doigts = B.prises.map(g => app(B.R, [g.r[0] * .72 + g.D[0], g.r[1] + g.D[1] * .9, g.r[2] * .72 + g.D[2]]));
     for (const q of obj) {
-      if (q.fixe) continue; const h = o.niv - (q.W[0] * Uw[0] + q.W[1] * Uw[1] + q.W[2] * Uw[2]), s = clamp(.5 + h / (2 * q.rr), 0, 1), vl = vec(w, q.W).map(v => v * P.entraine); const tr = Math.exp(-dt * P.trainee * (s > .02 ? 1 : .15)); for (let i = 0; i < 3; i++) q.V[i] = vl[i] * s + (q.V[i] - vl[i] * s) * tr; q.V[1] += 7.5 * (s * q.flot - 1) * dt * (P.poids || 1); if (s > .1 && s < .95) { q.V[0] += Uw[0] * dt * 5 * f; q.V[2] += Uw[2] * dt * 5 * f; }
+      if (q.fixe) continue; const h = o.niv - (q.W[0] * Uw[0] + q.W[1] * Uw[1] + q.W[2] * Uw[2]), s = clamp(.5 + h / (2 * q.rr), 0, 1), vl = vec(w, q.W).map(v => v * P.entraine); if (l.lave) { /* elle chauffe en bas, elle refroidit en haut ; un doigt la réchauffe */ const y = inv(B.R, q.W)[1], z = clamp((y - l.lave.bas) / (l.lave.haut - l.lave.bas), 0, 1); q.T = q.T === undefined ? Math.random() : clamp(q.T + ((.42 - z) * (z < .22 || z > .72 ? 1.5 : .32) + creux * .5 + E * .3) * dt * q.vif, 0, 1); q.flot = 1 + (q.T - .5) * .20 * q.vif; if (z > .5 !== q.sus) { q.sus = z > .5; if (q.sus && Math.random() < .5) o.sons.push(['lave', q.rr * 3]); } }
+      const tr = Math.exp(-dt * P.trainee * (s > .02 ? 1 : .15)); for (let i = 0; i < 3; i++) q.V[i] = vl[i] * s + (q.V[i] - vl[i] * s) * tr; q.V[1] += 7.5 * (s * q.flot - 1) * dt * (P.poids || 1); if (s > .1 && s < .95) { q.V[0] += Uw[0] * dt * 5 * f; q.V[2] += Uw[2] * dt * 5 * f; }
       if (E > .05) for (let i = 0; i < 3; i++) q.V[i] += rnd(-1, 1) * E * dt * 5 * P.vague;
       for (const D of doigts) { const x = q.W[0] - D[0], y = q.W[1] - D[1], z = q.W[2] - D[2], k = Math.hypot(x, y, z) || 1, e = q.rr + .30 - k; if (e > 0) { for (const [i, c] of [[0, x], [1, y], [2, z]]) { q.V[i] += c / k * e * 34 * dt; q.W[i] += c / k * e * Math.min(1, dt * 9); } } }
-      for (const p of obj) { if (p === q || p.fixe) continue; const x = q.W[0] - p.W[0], y = q.W[1] - p.W[1], z = q.W[2] - p.W[2], k = Math.hypot(x, y, z) || .001, e = (q.rr + p.rr) * .92 - k; if (e > 0) { const c = [x / k, y / k, z / k], a = (q.V[0] - p.V[0]) * c[0] + (q.V[1] - p.V[1]) * c[1] + (q.V[2] - p.V[2]) * c[2]; for (let i = 0; i < 3; i++) { q.W[i] += c[i] * e * .5; p.W[i] -= c[i] * e * .5; if (a < 0) { q.V[i] -= c[i] * a * .65; p.V[i] += c[i] * a * .65; } } if (a < -.55) choc(q, -a); } }
-      for (let i = 0; i < 3; i++) q.W[i] += clamp(q.V[i], -5, 5) * dt; let p = inv(B.R, q.W), e = C(p[0], p[1], p[2]) + q.rr * .9; for (let t = 0; t < 2 && e > 0; t++) { const c = g3(p), cw = app(B.R, c), a = q.V[0] * cw[0] + q.V[1] * cw[1] + q.V[2] * cw[2]; for (let i = 0; i < 3; i++) { q.W[i] -= cw[i] * e; if (a > 0) q.V[i] -= cw[i] * a * 1.35; } const ro = vec(cw, q.V); for (let i = 0; i < 3; i++) q.w[i] += (-ro[i] / q.rr * .5 - q.w[i]) * Math.min(1, dt * 8); if (a > .6 && t === 0) choc(q, a); p = inv(B.R, q.W); e = C(p[0], p[1], p[2]) + q.rr * .9; }
-      for (let i = 0; i < 3; i++) q.w[i] = (q.w[i] + rnd(-1, 1) * E * dt * 30) * Math.exp(-dt * 1.2 * P.visc); q.Q = rot([(q.w[0] + w[0] * P.entraine) * dt, (q.w[1] + w[1] * P.entraine) * dt, (q.w[2] + w[2] * P.entraine) * dt], q.Q); redresse(q.Q);
+      for (const p of obj) { if (p === q || p.fixe) continue; const x = q.W[0] - p.W[0], y = q.W[1] - p.W[1], z = q.W[2] - p.W[2], k = Math.hypot(x, y, z) || .001, e = (q.rr + p.rr) * (P.fusion || .92) - k; if (e > 0) { const c = [x / k, y / k, z / k], a = (q.V[0] - p.V[0]) * c[0] + (q.V[1] - p.V[1]) * c[1] + (q.V[2] - p.V[2]) * c[2]; for (let i = 0; i < 3; i++) { q.W[i] += c[i] * e * .5; p.W[i] -= c[i] * e * .5; if (a < 0) { q.V[i] -= c[i] * a * .65; p.V[i] += c[i] * a * .65; } } if (a < -.55 && !l.lave) choc(q, -a); } }
+      for (let i = 0; i < 3; i++) q.W[i] += clamp(q.V[i], -5, 5) * dt; let p = inv(B.R, q.W), e = C(p[0], p[1], p[2]) + q.rr * .9; for (let t = 0; t < 2 && e > 0; t++) { const c = g3(p), cw = app(B.R, c), a = q.V[0] * cw[0] + q.V[1] * cw[1] + q.V[2] * cw[2]; for (let i = 0; i < 3; i++) { q.W[i] -= cw[i] * e; if (a > 0) q.V[i] -= cw[i] * a * 1.35; } const ro = vec(cw, q.V); for (let i = 0; i < 3; i++) q.w[i] += (-ro[i] / q.rr * .5 - q.w[i]) * Math.min(1, dt * 8); if (a > .6 && t === 0 && !l.lave) choc(q, a); p = inv(B.R, q.W); e = C(p[0], p[1], p[2]) + q.rr * .9; }
+      for (let i = 0; i < 3; i++) q.w[i] = (q.w[i] + rnd(-1, 1) * E * dt * 30) * Math.exp(-dt * 1.2 * P.visc); if (P.face) { /* les formes plates se tournent doucement vers nous */ const s = q.Q[5] < 0 ? -1 : 1; q.w[0] += q.Q[4] * s * P.face * dt; q.w[1] -= q.Q[3] * s * P.face * dt; } q.Q = rot([(q.w[0] + w[0] * P.entraine) * dt, (q.w[1] + w[1] * P.entraine) * dt, (q.w[2] + w[2] * P.entraine) * dt], q.Q); redresse(q.Q);
     }
     /* bulles : au doigt, quand on secoue, et toutes seules si ça pétille */
     tb -= dt * (P.bulles + E * 9 * (P.bulles > 0 ? 1 : 0) + creux * 10); if (tb < 0) { tb = rnd(.35, .8); const g = B.prises[0]; let p; if (g) p = [g.r[0] * .55 + rnd(-.1, .1), g.r[1] + rnd(-.1, .1), g.r[2] * .55 + rnd(-.1, .1)]; else { const i = (Math.random() * NS | 0) * 3; p = [Sf[i], Sf[i + 1], Sf[i + 2]]; } const h = p[0] * up[0] + p[1] * up[1] + p[2] * up[2]; if (h < o.niv - .15 && C(p[0], p[1], p[2]) < -.04) bulle(p, rnd(.018, .05) * (P.grosse || 1)); }

@@ -13,16 +13,18 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-512.png">
 <meta property="og:title" content="Bonbon Class"><meta property="og:description" content="Un jeu de cartes kawaii pour réviser l’anglais de la classe : sachets à déchirer, cartes animées, squishies à malaxer."><meta property="og:image" content="https://distortedimages-code.github.io/Revanglais/partage.jpg"><meta property="og:url" content="https://distortedimages-code.github.io/Revanglais/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/style.css?v=d94484bb">
+<link rel="stylesheet" href="css/style.css?v=ae163a75">
 </head>
 <body>
 <main id="app">
   <div id="nuit" aria-hidden="true"></div>
+  <div id="royal" aria-hidden="true"></div>
   <section id="accueil" class="ecran">
     <header><h1>Bonbon Class</h1><button id="b-plein" class="rond" aria-label="Plein écran" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="b-reglages" class="rond" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button></header>
     <div id="jauge" class="jauge"></div>
     <button id="b-surprise" hidden></button>
     <div id="butin" class="butin"></div>
+    <button id="b-ultime"></button>
     <button id="copine" hidden></button>
     <h2>Choisis ton sachet</h2>
     <div id="sachets"></div>
@@ -40,6 +42,12 @@
       <div id="combo" aria-live="polite"></div><div id="etat" hidden></div><div id="indice" hidden><img alt="Le dessin de la carte"></div><div class="tas r"><b id="n-r">0</b><span>À revoir</span></div><div class="tas f"><b id="n-f">0</b><span>Facile</span></div></div>
     <div id="bas"><p id="consigne"><span></span></p><div id="choix"></div><div id="main" aria-label="Cartes bonus"></div></div>
   </section>
+  <section id="ultime" class="ecran" hidden>
+    <header><button class="rond" id="u-quitter" aria-label="Quitter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="u-pas" class="pas"></div><output id="u-et"></output></header>
+    <div id="u-scene"><canvas id="c-ult"></canvas><div class="ecoute"><button id="u-voix" class="rond rose" aria-label="Écouter la phrase, une étoile en moins"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a8 8 0 010 11"/></svg><i>-1</i></button><button id="u-lampe" class="rond" aria-label="Un indice, une étoile en moins"><svg viewBox="0 0 24 24"><path d="M9.500 17.500c0-2.500-3-3.800-3-7.500a5.500 5.500 0 0111 0c0 3.700-3 5-3 7.500zM10 21h4"/></svg><i>-1</i></button><button id="u-lent" class="rond" aria-label="Écouter lentement"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="11.5" r="5.5"/><path d="M13.5 11.5a2 2 0 112-2M3 18.5h15.5M8 14.5c-2 0-3.500-1.500-3.500-4.500V7M4.500 10c-1 0-2-.8-2-2.200V7"/></svg></button></div></div>
+    <div id="u-bas"><p id="u-dit"><span></span></p><div id="u-cahier"></div><div id="u-clavier"></div></div>
+  </section>
+  <section id="coffre" class="ecran" hidden></section>
   <section id="fin" class="ecran" hidden></section>
   <section id="album" class="ecran" hidden><header><button class="rond" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mon album</h1></header><div id="grille"></div></section>
   <section id="collection" class="ecran" hidden><header><button class="rond" data-va="accueil" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mes stickers</h1><span id="c-nb"></span></header><p id="c-info"></p><div id="planche"></div></section>
@@ -54,16 +62,16 @@
   <div id="stickers" aria-hidden="true"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
 </main>
-<script src="js/data.js?v=d94484bb"></script>
-<script src="js/audio.js?v=d94484bb"></script>
-<script src="js/qualite.js?v=d94484bb"></script>
-<script src="js/secours.js?v=d94484bb"></script>
-<script src="js/card3d.js?v=d94484bb"></script>
-<script src="js/art.js?v=d94484bb"></script>
-<script src="js/squishies.js?v=d94484bb"></script>
-<script src="js/liquide.js?v=d94484bb"></script>
-<script src="js/squish.js?v=d94484bb"></script>
-<script src="js/distrib.js?v=d94484bb"></script>
-<script src="js/jeu.js?v=d94484bb"></script>
+<script src="js/data.js?v=ae163a75"></script>
+<script src="js/audio.js?v=ae163a75"></script>
+<script src="js/qualite.js?v=ae163a75"></script>
+<script src="js/secours.js?v=ae163a75"></script>
+<script src="js/card3d.js?v=ae163a75"></script>
+<script src="js/art.js?v=ae163a75"></script>
+<script src="js/squishies.js?v=ae163a75"></script>
+<script src="js/liquide.js?v=ae163a75"></script>
+<script src="js/squish.js?v=ae163a75"></script>
+<script src="js/distrib.js?v=ae163a75"></script>
+<script src="js/jeu.js?v=ae163a75"></script>
 </body>
 </html>

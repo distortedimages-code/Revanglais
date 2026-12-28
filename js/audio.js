@@ -39,6 +39,10 @@ const SON = {
   revoir() { glisse(0, .22, .24, -.4, .8); carton(.4, .5, -.5); bois(72, .42, .18, -.4); bois(69, .52, .18, -.5); },
   /* chaque mot posé monte d'un cran : la phrase devient une petite mélodie */
   pose(i = 0) { goutte(0, Math.pow(2, GAMME[i % 13] / 24), .24); bois(65 + GAMME[i % 13], .035, .2); carton(.03, .16); },
+  /* une touche du clavier du mode ultime : un petit bonbon qui claque, une note par lettre */
+  touche(k) { if (k < 0) { note(300, 0, .07, .16, { f2: 210 }); carton(.0, .14); return; } const m = 74 + GAMME[(k * 5) % 8]; note(midi(m), 0, .07, .15, { f2: midi(m + 5), gl: .03 }); bruit(0, .014, .13, 3200, { q: 1.4 }); },
+  /* un coup sur la serrure du coffre */
+  coup(n) { note(150, 0, .16, .5, { f2: 62 }); carton(0, .5); bruit(0, .05, .4, 1800, { q: 1.1 }); for (let i = 0; i < 2 + n; i++) verre(76 + GAMME[(i * 2 + n) % 8], .03 + i * .035, .10); if (n > 2) for (let i = 0; i < 6; i++) note(1900 + Math.random() * 1500, .05 + i * .03, .09, .10, { type: 'triangle' }); },
   retire() { note(620, 0, .11, .22, { f2: 260 }); bruit(0, .02, .1, 2400); },
   valide(i = 0) { bois(72 + GAMME[i % 13], 0, .3); verre(84 + GAMME[i % 13], 0, .1); },
   juste(n = 0) { const k = Math.min(n, 6); note(90, 0, .16, .34, { f2: 55, eau: 0 }); [0, 1, 2, 4].forEach((d, i) => { bois(72 + GAMME[k + d], i * .07, .3, (i - 1.5) * .25); verre(84 + GAMME[k + d], i * .07, .08, (1.5 - i) * .35); }); for (let i = 0; i < 6 + k; i++) goutte(.16 + i * .035 + al(0, .02), al(1.4, 2.6), .06, al(-.8, .8)); },
@@ -98,6 +102,7 @@ const SON = {
       if (quoi === 'glou') { const n = 1 + v * 2.5 | 0; for (let i = 0; i < n; i++) goutte(i * al(.05, .09), al(.42, .72) * (1 + i * .12), .13 + .12 * v, al(-.3, .3)); bruit(0, .22 + .1 * v, .09 + .10 * v, al(420, 700), { f2: al(900, 1500), q: 1.1, att: .07, eau: .08 }); return; }
       if (quoi === 'bulle') { goutte(0, al(1.3, 2.3), .05 + v * 1.2, al(-.4, .4)); return; }
       if (quoi === 'ploc') { goutte(0, al(.6, .95), .08 + .12 * v, al(-.3, .3)); return; }
+      if (quoi === 'lave') { note(al(92, 128), 0, .42, .11 + .08 * v, { f2: al(180, 260), vib: 6, prof: .12 }); goutte(.24, al(.34, .5), .07, al(-.3, .3)); return; }
       if (quoi === 'glacon') { for (let i = 0; i < 1 + v * 2; i++) verre(al(91, 101), i * al(.03, .06), .05 + .07 * v, al(-.4, .4)); return; }
       if (quoi === 'etoile') { verre(96 + GAMME[Math.random() * 6 | 0], 0, .03 + .03 * v, al(-.5, .5)); return; }
       if (quoi === 'sort') { bruit(0, .13, .15 + .08 * v, al(380, 620), { f2: al(700, 1150), q: 3.4, att: .03, eau: .04 }); if (Math.random() < .5) goutte(.03, al(.5, .8), .11); return; }
