@@ -93,6 +93,19 @@ const SON = {
       if (quoi === 'craque') { const n = 2 + v * 11 | 0; for (let i = 0; i < n; i++) { const t = al(0, .05 + .09 * v); bruit(t, al(.004, .020), (.16 + .34 * v) * al(.4, 1), al(1100, 7200), { q: al(1.2, 3.2), pan: al(-.35, .35), eau: .03 }); if (i % 3 === 0) note(al(700, 1900), t, .014, .10 * v + .03, { f2: al(260, 520), type: 'triangle', eau: 0 }); } if (v > .45) note(170, 0, .06, .30 * v, { f2: 80, eau: 0 }); return; }
       if (quoi === 'touche') { bruit(0, .03, .20, 1500, { f2: 600, q: 1.2, eau: .02 }); note(210, 0, .05, .16, { f2: 110 }); } else if (quoi === 'lache') for (let i = 0; i < 3 + v * 5; i++) bruit(al(.02, .30), al(.004, .012), al(.04, .12), al(2400, 7600), { q: 2.6, eau: .03 }); else bruit(0, .02, .05 + .05 * v, al(1800, 4200), { q: 2, eau: .02 }); return;
     }
+    /* liquides : gargouillis, bulles, glaçons, gel qui sort du tube */
+    if (sorte === 'liquide') {
+      if (quoi === 'glou') { const n = 1 + v * 2.5 | 0; for (let i = 0; i < n; i++) goutte(i * al(.05, .09), al(.42, .72) * (1 + i * .12), .13 + .12 * v, al(-.3, .3)); bruit(0, .22 + .1 * v, .09 + .10 * v, al(420, 700), { f2: al(900, 1500), q: 1.1, att: .07, eau: .08 }); return; }
+      if (quoi === 'bulle') { goutte(0, al(1.3, 2.3), .05 + v * 1.2, al(-.4, .4)); return; }
+      if (quoi === 'ploc') { goutte(0, al(.6, .95), .08 + .12 * v, al(-.3, .3)); return; }
+      if (quoi === 'glacon') { for (let i = 0; i < 1 + v * 2; i++) verre(al(91, 101), i * al(.03, .06), .05 + .07 * v, al(-.4, .4)); return; }
+      if (quoi === 'etoile') { verre(96 + GAMME[Math.random() * 6 | 0], 0, .03 + .03 * v, al(-.5, .5)); return; }
+      if (quoi === 'sort') { bruit(0, .13, .15 + .08 * v, al(380, 620), { f2: al(700, 1150), q: 3.4, att: .03, eau: .04 }); if (Math.random() < .5) goutte(.03, al(.5, .8), .11); return; }
+      if (quoi === 'aspire') { bruit(0, .11, .15, 1500 - 700 * v, { f2: 2300, q: 4.5, att: .05, eau: .05 }); goutte(.04, al(.9, 1.5), .10); return; }
+      if (quoi === 'touche') { note(170, 0, .10, .24, { f2: 84 }); goutte(.02, al(.55, .8), .2); return; }
+      if (quoi === 'lache') { note(130 + 80 * v, 0, .26, .18, { f2: 280, vib: 15, prof: .16 }); for (let i = 0; i < 2 + v * 3; i++) goutte(.05 + i * .07, al(.6, 1.3), .10); return; }
+      goutte(0, al(.45, .85), .09 + .07 * v, al(-.4, .4)); bruit(0, .09, .06 + .06 * v, al(500, 900), { f2: al(900, 1700), q: 1.6, att: .03, eau: .06 }); return;
+    }
     /* mousse à mémoire de forme : l'air sort sans bruit, puis revient dans un long souffle */
     if (sorte === 'lent') { if (quoi === 'touche') bruit(0, .30, .17, 620, { f2: 240, q: .6, att: .06, eau: .03 }); else if (quoi === 'lache') { bruit(0, 1.5, .075 + .04 * v, 300, { f2: 950, q: .6, att: .5, eau: .06 }); } else bruit(0, .15, .05 + .05 * v, al(300, 480), { f2: al(200, 320), q: .7, att: .05, eau: .02 }); return; }
     /* pâte à modeler : sourd et collant */
