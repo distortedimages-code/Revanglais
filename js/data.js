@@ -102,18 +102,30 @@ const NIVEAUX = {
 
 /* Les cartes bonus. « poids » : plus c'est haut, plus on la trouve souvent. */
 const BONUS = {
-  double: { nom: 'Double chantilly', effet: 'Points × 2', gros: '× 2', detail: 'Si tu trouves, la carte rapporte deux fois plus de points.', poids: 24, a: '#ff2e93', b: '#ffd0e6' },
-  triple: { nom: 'Triple cerise', effet: 'Points × 3', gros: '× 3', detail: 'Si tu trouves, la carte rapporte trois fois plus de points.', poids: 7, a: '#00c2e0', b: '#c6f6ff' },
-  croque: { nom: 'Croque-erreur', effet: 'Mange une erreur', gros: 'Miam !', detail: 'Il mange une mauvaise réponse, ou tous les mots-pièges.', poids: 24, a: '#d6d400', b: '#fbffb0' },
-  oeil: { nom: 'Coup d’œil', effet: 'Montre le dessin', gros: 'Indice', detail: 'Il montre le dessin caché pendant la question.', poids: 26, a: '#12c98f', b: '#c4f7e2' },
-  chance: { nom: 'Sucre magique', effet: 'Une erreur ne compte pas', gros: 'Joker', detail: 'Si tu te trompes, ça ne compte pas et ton combo continue.', poids: 22, a: '#9a5bff', b: '#e8dbff' },
-  pluie: { nom: 'Pluie de bonbons', effet: '+ 50 points', gros: '+ 50', detail: 'Si tu trouves, tu gagnes 50 points de plus.', poids: 14, a: '#1d9bff', b: '#cdeaff' },
-  /* bonus rares. rare 1 : carte en relief ; rare 2 : carte lenticulaire, l'image bouge quand on la pivote */
-  x5: { nom: 'Fusée Momo', effet: 'Points × 5', gros: '× 5', detail: 'Carte rare en relief ! Si tu trouves, tu marques cinq fois plus de points.', poids: 0, rare: 1, img: 'x5', a: '#8a3dff', b: '#ddccff' },
-  tresor: { nom: 'Trésor de Goo', effet: '+ 150 points', gros: '+ 150', detail: 'Carte rare en relief ! Si tu trouves, tu gagnes 150 points de plus.', poids: 0, rare: 1, img: 'or', a: '#ff9d00', b: '#fff0a0' },
-  magie: { nom: 'Abracadabra', effet: 'Dessin + erreurs effacées', gros: 'Magie !', detail: 'Carte rare qui bouge ! Elle montre le dessin et fait disparaître une erreur, ou tous les mots-pièges.', poids: 0, rare: 2, img: 'magie', a: '#8a3dff', b: '#ddccff' },
-  cadeau: { nom: 'Boîte à surprise', effet: '+ 1 sachet à gratter', gros: 'Cadeau !', detail: 'Carte rare qui bouge ! Si tu trouves, tu gagnes un sachet de cartes à gratter.', poids: 0, rare: 2, img: 'cadeau', a: '#00b4d8', b: '#c6f6ff' },
-  paillettes: { nom: 'Paillettes', effet: 'La carte devient brillante', gros: 'Brille !', detail: 'Si tu trouves, la carte devient brillante tout de suite.', poids: 9, a: '#ff5a5f', b: '#ffd6d3' },
+  double: { nom: 'Double chantilly', effet: 'Points × 2', gros: '× 2', mult: 2, detail: 'Si tu trouves, la carte rapporte deux fois plus de points.', poids: 24, a: '#ff2e93', b: '#ffd0e6' },
+  triple: { nom: 'Triple cerise', effet: 'Points × 3', gros: '× 3', mult: 3, detail: 'Si tu trouves, la carte rapporte trois fois plus de points.', poids: 7, a: '#00c2e0', b: '#c6f6ff' },
+  croque: { nom: 'Croque-erreur', effet: 'Mange une erreur', croque: 1, gros: 'Miam !', detail: 'Il mange une mauvaise réponse, ou tous les mots-pièges.', poids: 24, a: '#d6d400', b: '#fbffb0' },
+  oeil: { nom: 'Coup d’œil', effet: 'Montre le dessin', dessin: 1, gros: 'Indice', detail: 'Il montre le dessin caché pendant la question.', poids: 26, a: '#12c98f', b: '#c4f7e2' },
+  chance: { nom: 'Sucre magique', effet: 'Une erreur ne compte pas', joker: 1, gros: 'Joker', detail: 'Si tu te trompes, ça ne compte pas et ton combo continue.', poids: 22, a: '#9a5bff', b: '#e8dbff' },
+  pluie: { nom: 'Pluie de bonbons', effet: '+ 50 points', gros: '+ 50', plus: 50, avec: 'la pluie', detail: 'Si tu trouves, tu gagnes 50 points de plus.', poids: 14, a: '#1d9bff', b: '#cdeaff' },
+  /* bonus rares. rare 1 : carte en relief ; rare 2 : carte lenticulaire, l'image bouge quand on la pivote ; rare 5 : paillettes liquides, dans le rond [x, y, rayon, sorte] */
+  x5: { nom: 'Fusée Momo', effet: 'Points × 5', gros: '× 5', mult: 5, son: 'triple', detail: 'Carte rare en relief ! Si tu trouves, tu marques cinq fois plus de points.', poids: 0, rare: 1, img: 'x5', a: '#8a3dff', b: '#ddccff' },
+  tresor: { nom: 'Trésor de Goo', effet: '+ 150 points', gros: '+ 150', plus: 150, avec: 'le trésor', detail: 'Carte rare en relief ! Si tu trouves, tu gagnes 150 points de plus.', poids: 0, rare: 1, img: 'or', a: '#ff9d00', b: '#fff0a0' },
+  magie: { nom: 'Abracadabra', effet: 'Dessin + erreurs effacées', dessin: 1, croque: 1, gros: 'Magie !', detail: 'Carte rare qui bouge ! Elle montre le dessin et fait disparaître une erreur, ou tous les mots-pièges.', poids: 0, rare: 2, img: 'magie', a: '#8a3dff', b: '#ddccff' },
+  cadeau: { nom: 'Boîte à surprise', effet: '+ 1 sachet à gratter', gros: 'Cadeau !', tickets: 1, detail: 'Carte rare qui bouge ! Si tu trouves, tu gagnes un sachet de cartes à gratter.', poids: 0, rare: 2, img: 'cadeau', a: '#00b4d8', b: '#c6f6ff' },
+  sirene: { nom: 'Sirène Goo', effet: 'Points × 4', gros: '× 4', mult: 4, son: 'pluie', detail: 'Carte rare en relief ! Si tu trouves, tu marques quatre fois plus de points.', poids: 0, rare: 1, img: 'sirene', a: '#00b4d8', b: '#c6f6ff' },
+  dragon: { nom: 'Dragon Fizz', effet: '+ 200 points', gros: '+ 200', plus: 200, avec: 'le dragon', son: 'niveau', detail: 'Carte rare en relief ! Si tu trouves, tu gagnes 200 points de plus.', poids: 0, rare: 1, img: 'dragon', a: '#ff5a8a', b: '#ffd6e4' },
+  licorne: { nom: 'Licorne Momo', effet: 'La carte devient dorée', gros: 'En or !', or: 1, son: 'brille', detail: 'Carte rare en relief ! Si tu trouves, la carte devient dorée tout de suite.', poids: 0, rare: 1, img: 'licorne', a: '#9a5bff', b: '#e8dbff' },
+  rock: { nom: 'Fizz rockstar', effet: '+ 2 jetons', gros: '2 jetons !', jetons: 2, son: 'triple', detail: 'Carte rare en relief ! Si tu trouves, tu gagnes 2 jetons pour le distributeur.', poids: 0, rare: 1, img: 'rock', a: '#e000a0', b: '#ffd0f0' },
+  gateau: { nom: 'Joyeux gâteau', effet: '+ 2 sachets à gratter', gros: 'Souffle !', tickets: 2, son: 'niveau', detail: 'Carte rare qui bouge ! Si tu trouves, tu gagnes 2 sachets de cartes à gratter.', poids: 0, rare: 2, img: 'gateau', a: '#ff2e93', b: '#ffd0e6' },
+  oeuf: { nom: 'Œuf surprise', effet: 'Un squishy offert', gros: 'Crac !', squishy: 1, son: 'oeil', detail: 'Carte rare qui bouge ! Si tu trouves, un squishy sort de l’œuf.', poids: 0, rare: 2, img: 'oeuf', a: '#00a878', b: '#c4f7e2' },
+  disco: { nom: 'Disco Goo', effet: 'Points × 6', gros: '× 6', mult: 6, son: 'triple', detail: 'Carte rare qui bouge ! Si tu trouves, tu marques six fois plus de points.', poids: 0, rare: 2, img: 'disco', a: '#7a2bff', b: '#ddccff' },
+  ninja: { nom: 'Ninja Fizz', effet: 'Erreurs effacées, points × 2', gros: 'Pouf !', croque: 1, mult: 2, son: 'croque', detail: 'Carte rare qui bouge ! Il fait disparaître une erreur ou tous les mots-pièges, et double tes points.', poids: 0, rare: 2, img: 'ninja', a: '#e0407a', b: '#fbffb0' },
+  neige: { nom: 'Boule à neige', effet: 'Dessin + joker', gros: 'Secoue !', dessin: 1, joker: 1, son: 'chance', detail: 'Carte rare à secouer ! Elle montre le dessin, et une erreur ne compte pas.', poids: 0, rare: 5, img: 'neige', rond: [.505, .42, .405, 1], a: '#1d7bff', b: '#cdeaff' },
+  potion: { nom: 'Potion magique', effet: '+ 1 sachet surprise', gros: 'Glou glou !', surprises: 1, son: 'chance', detail: 'Carte rare à secouer ! Si tu trouves, tu gagnes un sachet surprise.', poids: 0, rare: 5, img: 'potion', rond: [.504, .577, .385, 2], a: '#8a3dff', b: '#ddccff' },
+  star: { nom: 'Superstar', effet: 'Points × 10', gros: '× 10', mult: 10, son: 'niveau', detail: 'Carte rare en relief ! Si tu trouves, tu marques dix fois plus de points.', poids: 0, rare: 1, img: 'star', a: '#ff9d00', b: '#fff0a0' },
+  gum: { nom: 'Bulle géante', effet: '+ 1 jeton + 1 sachet', gros: 'Pop !', jetons: 1, tickets: 1, son: 'chance', detail: 'Carte rare qui bouge ! Si tu trouves, tu gagnes un jeton et un sachet à gratter.', poids: 0, rare: 2, img: 'gum', a: '#ff4fa3', b: '#ffd0e6' },
+  paillettes: { nom: 'Paillettes', effet: 'La carte devient brillante', brille: 1, gros: 'Brille !', detail: 'Si tu trouves, la carte devient brillante tout de suite.', poids: 9, a: '#ff5a5f', b: '#ffd6d3' },
 };
 const TITRES = ['Guimauve', 'Caramel', 'Nougat', 'Praline', 'Dragée', 'Berlingot', 'Calisson', 'Sucette d’or', 'Reine des bonbons'];
 
@@ -124,9 +136,12 @@ const CADEAUX = [
   ['sixseven', '6 7!', 'Personne ne sait ce que ça veut dire'], ['what', 'What?!', 'Quoi ?!'], ['jetaime', 'Je t’aime !', 'I love you!'], ['bisous', 'Bisous !', 'Kisses!'], ['mdr', 'MDR !', 'LOL!'], ['bruh', 'Bruh…', 'Sérieux…'],
   ['slay', 'Slay!', 'Tu déchires !'], ['chut', 'Chut !', 'Shh!'], ['calin', 'Câlin !', 'Hug!'], ['cringe', 'Cringe!', 'La gêne…'], ['jarrive', 'J’arrive !', 'I’m coming!'], ['tropmignon', 'Trop mignon !', 'So cute!'],
   ['coincoin', 'Coin coin !', 'Quack quack!'], ['prout', 'Prout !', 'Toot!'], ['pasenvie', 'Pas envie !', 'I don’t feel like it!'], ['ausecours', 'Au secours !', 'Help!'],
+  ['cestmoi', 'That’s me!', 'C’est moi !'], ['jadore', 'Love it!', 'J’adore !'], ['besties', 'Besties!', 'Meilleures copines'], ['trophee', 'Champion!', 'Championne !'], ['patience', 'J’attends…', 'I’m waiting…'],
 ].map(([id, en, fr]) => ({ id, en, fr }));
 /* Les stickers gagnés viennent aussi se coller à l'écran pendant les parties : ceux qui félicitent, ceux qui consolent. */
-const DROLES = { bravo: ['slay', 'letsgo', 'queen', 'omg', 'lol', 'mdr', 'sixseven', 'coincoin', 'tropmignon', 'jetaime', 'bisous', 'calin'], oups: ['bruh', 'cringe', 'what', 'noway', 'prout', 'ausecours', 'pasenvie', 'sorry'] };
+const DROLES = { bravo: ['slay', 'letsgo', 'queen', 'omg', 'lol', 'mdr', 'sixseven', 'coincoin', 'tropmignon', 'jetaime', 'bisous', 'calin', 'jadore', 'trophee', 'cestmoi', 'besties'], oups: ['bruh', 'cringe', 'what', 'noway', 'prout', 'ausecours', 'pasenvie', 'sorry', 'patience'] };
+/* La super copine, sur l'accueil : une phrase en anglais, sa traduction. {n} : le prénom, s'il est écrit dans les réglages. */
+const COPINE = [['Hi{n}!', 'Salut{n} !'], ['Ready to play?', 'Prête à jouer ?'], ['Nice to see you!', 'Contente de te voir !'], ['You can do it!', 'Tu peux y arriver !'], ['Pick a pack!', 'Choisis un sachet !'], ['Have fun!', 'Amuse-toi bien !'], ['How are you?', 'Comment ça va ?'], ['You are amazing!', 'Tu es géniale !'], ['What’s up{n}?', 'Quoi de neuf{n} ?'], ['Let’s have some fun!', 'On va bien s’amuser !']];
 /* Les défis surprise. vies : nombre d'erreurs qui font perdre. temps : secondes de réflexion (l'horloge s'arrête entre deux cartes). */
 const DEFIS = {
   oreille: { nom: 'Oreille magique', regle: 'Aucun texte ! Écoute 3 phrases et écris-les en anglais. Tu as 2 cœurs.', n: 3, vies: 2 },

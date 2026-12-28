@@ -67,6 +67,8 @@ const SON = {
   alerte() { const h = m => m - ton; bruit(0, .85, .16, 260, { f2: 3600, att: .7, eau: .7 }); note(midi(h(38)), 0, .85, .2, { f2: midi(h(50)), type: 'triangle', att: .5, eau: .4 }); note(midi(h(38)), .8, 1.9, .32, { eau: .7 }); note(midi(h(50)), .8, 1.5, .2, { type: 'triangle', eau: .7 }); note(midi(h(57)) * 1.01, .8, 1.1, .1, { eau: .8 }); carton(.8, .5); [74, 77, 81, 86, 84, 89].forEach((m, i) => { verre(h(m), .95 + i * .13, .1, Math.sin(i * 2.1) * .7); bois(h(m - 12), .95 + i * .13, .12); }); },
   /* carte animée : l'ongle sur le plastique strié */
   strie() { for (let i = 0; i < 3; i++) bruit(i * .012, .010, .16, al(3000, 5200), { q: 3, eau: .02 }); note(al(760, 900), 0, .05, .05, { type: 'triangle' }); },
+  /* paillettes liquides : un petit grelot de verre dans l'eau */
+  secoue(v = .6) { bruit(0, .12, .05 + .07 * v, 5200, { f2: 9000, q: 1.2, att: .03, eau: .3 }); for (let i = 0; i < 3; i++) verre(84 + GAMME[al(0, 13) | 0], al(0, .11), .035 + .03 * v, al(-.6, .6)); if (Math.random() < .5) goutte(al(0, .08), al(1.2, 2.2), .07); },
   /* carte à gratter : de l'argent qu'on râpe, puis le verdict */
   gratte(v = .5) { bruit(0, .05 + .03 * v, .20 + .16 * v, al(3200, 5200), { f2: al(5200, 7600), q: 1.1, eau: .03 }); if (Math.random() < .35) bruit(.01, .02, .12, 8200, { q: 2, eau: 0 }); },
   /* une case s'ouvre : une petite note de plus à chaque fois */
@@ -86,6 +88,15 @@ const SON = {
     /* la bulle : une peau de caoutchouc qui se tend de plus en plus, puis le souffle quand elle se vide */
     if (quoi === 'gonfle') { const f = 190 * Math.pow(2, v * 1.5) * al(.97, 1.03); note(f, 0, .19, .07 + .06 * v, { f2: f * 1.16, type: 'triangle', vib: 24, prof: .03, eau: .06 }); bruit(0, .12, .05 + .05 * v, 1100 + 2300 * v, { f2: 1500 + 2900 * v, q: 5, att: .04, eau: .04 }); if (v > .9) goutte(.02, 1.5, .08); return; }
     if (quoi === 'degonfle') { bruit(0, .20 + .16 * v, .30, 2600, { f2: 260, q: .9, eau: .08 }); note(560, 0, .26, .24, { f2: 110, vib: 15, prof: .14 }); goutte(.16, .7, .28); goutte(.26, .95, .14); return; }
+    /* croûte : une rafale de petits éclats secs, plus serrée quand on écrase plus fort */
+    if (sorte === 'croustille') {
+      if (quoi === 'craque') { const n = 2 + v * 11 | 0; for (let i = 0; i < n; i++) { const t = al(0, .05 + .09 * v); bruit(t, al(.004, .020), (.16 + .34 * v) * al(.4, 1), al(1100, 7200), { q: al(1.2, 3.2), pan: al(-.35, .35), eau: .03 }); if (i % 3 === 0) note(al(700, 1900), t, .014, .10 * v + .03, { f2: al(260, 520), type: 'triangle', eau: 0 }); } if (v > .45) note(170, 0, .06, .30 * v, { f2: 80, eau: 0 }); return; }
+      if (quoi === 'touche') { bruit(0, .03, .20, 1500, { f2: 600, q: 1.2, eau: .02 }); note(210, 0, .05, .16, { f2: 110 }); } else if (quoi === 'lache') for (let i = 0; i < 3 + v * 5; i++) bruit(al(.02, .30), al(.004, .012), al(.04, .12), al(2400, 7600), { q: 2.6, eau: .03 }); else bruit(0, .02, .05 + .05 * v, al(1800, 4200), { q: 2, eau: .02 }); return;
+    }
+    /* mousse à mémoire de forme : l'air sort sans bruit, puis revient dans un long souffle */
+    if (sorte === 'lent') { if (quoi === 'touche') bruit(0, .30, .17, 620, { f2: 240, q: .6, att: .06, eau: .03 }); else if (quoi === 'lache') { bruit(0, 1.5, .075 + .04 * v, 300, { f2: 950, q: .6, att: .5, eau: .06 }); } else bruit(0, .15, .05 + .05 * v, al(300, 480), { f2: al(200, 320), q: .7, att: .05, eau: .02 }); return; }
+    /* pâte à modeler : sourd et collant */
+    if (sorte === 'pate') { if (quoi === 'touche') { note(96, 0, .12, .30, { f2: 58, eau: .02 }); bruit(0, .06, .16, 420, { f2: 200, q: 1, eau: .02 }); } else if (quoi === 'lache') { goutte(0, al(.34, .46), .14); bruit(0, .05, .12, 900, { f2: 420, q: 2.2, eau: .03 }); } else { bruit(0, .10, .10 + .08 * v, al(240, 460), { f2: al(160, 300), q: 2.4, att: .03, eau: .02 }); if (Math.random() < .4) note(al(80, 120), 0, .09, .07 + .06 * v, { f2: al(60, 90) }); } return; }
     if (sorte === 'mousse') { if (quoi === 'touche') { bruit(0, .13, .20, 700, { f2: 300, q: .8, eau: .03 }); note(120, 0, .10, .22, { f2: 72 }); } else if (quoi === 'lache') { bruit(0, .34, .10 + .06 * v, 420, { f2: 1300, q: .7, att: .12, eau: .04 }); } else bruit(0, .09, .10 + .08 * v, al(420, 820), { f2: al(300, 600), q: 1.2, eau: .02 }); return; }
     const h = sorte === 'gluant' ? .62 : sorte === 'paillettes' ? 1.15 : .9;
     if (quoi === 'touche') { note(210 * h, 0, .10, .26, { f2: 95 * h }); goutte(.02, al(.5, .8) * h, .2); bruit(0, .06, .16, 900, { f2: 380, q: 2.2, eau: .04 }); }
